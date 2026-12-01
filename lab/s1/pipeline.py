@@ -54,15 +54,18 @@ def _prepare_batch(x):
     return x.contiguous(memory_format=torch.channels_last)
 
 
-def _prepare_model_input(model, inputs):
-    return (_prepare_batch(inputs[0]),)
+class ParcelResNet(torchvision.models.ResNet):
+    """ResNet-18 with input normalization shared by bench and profiler."""
+
+    def __init__(self):
+        super().__init__(torchvision.models.resnet.BasicBlock, [2, 2, 2, 2], num_classes=10)
+
+    def forward(self, x):
+        return super().forward(_prepare_batch(x))
 
 
 def build_model() -> torch.nn.Module:
-    model = torchvision.models.resnet18(num_classes=10).to(memory_format=torch.channels_last)
-    # Keep preprocessing on every forward path, including the frozen profiler.
-    model.register_forward_pre_hook(_prepare_model_input)
-    return model
+    return ParcelResNet().to(memory_format=torch.channels_last)
 
 
 def make_optimizer(model):

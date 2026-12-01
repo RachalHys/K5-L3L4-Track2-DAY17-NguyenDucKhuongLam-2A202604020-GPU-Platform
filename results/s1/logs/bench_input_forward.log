@@ -1,0 +1,6 @@
+[s1] train · tag=input_forward
+  step    0  loss 2.441
+  step  100  loss 2.374
+     3432 img/s · epoch 2.9s
+[s1] infer · tag=input_forward
+     11187 img/s · p50 2.15 ms · p95 2.56 ms · cold 0.1s · agreement 1.000

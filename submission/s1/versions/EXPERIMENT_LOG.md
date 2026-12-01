@@ -49,3 +49,9 @@ Kết quả gpu_normalize: train 3523.67, inference 11319.00 ảnh/s; loss tail 
 Harness profile gọi model trực tiếp, không đi qua infer_step/train_one_epoch; loader uint8 vì vậy cần được xử lý ngay tại đầu vào model. Chuyển đúng cùng normalization sang forward pre-hook, giữ kiến trúc, state_dict, batch, precision và layout. Không thêm tham số hay buffer vào state_dict; benchmark tham chiếu vẫn dùng ResNet-18 gốc. Mục tiêu là nhất quán preprocessing ở mọi đường gọi, đồng thời kiểm tra overhead hook và chạy lại profile chuẩn trên source cuối.
 
 Kết quả model_input: train 3331.88, inference 8406.33 ảnh/s; agreement 1.000. Throughput inference giảm so với gpu_normalize; hook bổ sung đường dispatch nên cần đánh giá cách tích hợp khác, đồng thời chưa loại trừ biến thiên runtime.
+
+## Lượt input_forward — nhận định trước khi sửa
+
+Giữ normalization tại ranh giới model để tương thích profiler, nhưng thay pre-hook bằng override forward của ResNet-18. Đây là một thay đổi cách tích hợp preprocessing; giữ toàn bộ cấu hình đo. Kiểm tra kiến trúc/state_dict và giá trị khởi tạo trùng ResNet-18 gốc trước khi đo để tránh làm thay đổi model tham chiếu.
+
+Kết quả input_forward: train 3431.57, inference 11186.77 ảnh/s; agreement 1.000. State_dict và weights khởi tạo trùng ResNet-18 gốc.
