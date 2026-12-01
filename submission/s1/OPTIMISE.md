@@ -13,3 +13,9 @@ Pipeline gốc: batch train/inference 16, `num_workers=0`, tiền xử lý PIL t
 Profile baseline cho thấy truyền + tính chiếm phần lớn thời gian; convolution backward và forward chiếm nhiều thời gian GPU. Thử một yếu tố: AMP FP16 cho train/inference, dùng GradScaler cho train và giữ tham số FP32. Giả thuyết: giảm thời gian convolution; cần kiểm tra overhead autocast ở batch nhỏ, agreement ≥ 0,98 và loss tail ≤ 1,15 lần baseline.
 
 Kết quả amp: train 1294.05 ảnh/s; inference 2794.96 ảnh/s; agreement 1.000; loss tail 1.827325. AMP chưa cải thiện inference ở batch 16; overhead chuyển dtype và kernel nhỏ cần được xem xét, chưa thể kết luận chỉ từ khả năng Tensor Core.
+
+## Lượt channels_last — nhận định trước khi sửa
+
+Sau AMP, inference vẫn chậm hơn baseline ở batch nhỏ. Thử riêng layout channels_last cho model và input, giữ AMP và các batch size. Giả thuyết: kernel convolution FP16 tận dụng layout phù hợp hơn; kiểm tra bằng cùng benchmark, không giả định cải thiện trước khi đo.
+
+Kết quả channels_last: train 1241.98, inference 2821.47 ảnh/s; agreement 1.000. Layout riêng chưa giải quyết overhead inference.

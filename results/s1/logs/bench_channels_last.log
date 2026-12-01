@@ -1,0 +1,11 @@
+[s1] train · tag=channels_last
+  step    0  loss 2.512
+  step  100  loss 3.590
+  step  200  loss 2.246
+  step  300  loss 2.139
+  step  400  loss 2.018
+  step  500  loss 1.957
+  step  600  loss 1.881
+     1242 img/s · epoch 8.1s
+[s1] infer · tag=channels_last
+     2821 img/s · p50 2.29 ms · p95 6.10 ms · cold 0.1s · agreement 1.000

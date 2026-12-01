@@ -1,0 +1,28 @@
+USDT:2026-12-01 22:43:38 4082:4082 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-01 22:43:38 4082:4082 SyncActivityProfilerHandler.cpp:46] profiler_stop
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       cudaLaunchKernel        24.49%      12.016ms        24.49%      12.016ms      16.238us       0.000us         0.00%       0.000us       0.000us           740  
+                                aten::cudnn_convolution        13.15%       6.453ms        25.33%      12.428ms      62.141us       2.643ms        54.56%       2.643ms      13.217us           200  
+                                 aten::cudnn_batch_norm         8.35%       4.095ms        20.93%      10.270ms      51.352us     573.704us        11.84%     573.704us       2.869us           200  
+                                    cudaLaunchKernelExC         6.47%       3.176ms         6.47%       3.176ms      15.882us       0.000us         0.00%       0.000us       0.000us           200  
+                                            aten::empty         5.84%       2.865ms         5.84%       2.865ms       3.537us       0.000us         0.00%       0.000us       0.000us           810  
+                                            aten::copy_         4.12%       2.022ms        15.03%       7.375ms      30.730us       1.147ms        23.67%       1.147ms       4.778us           240  
+                                         aten::_to_copy         3.96%       1.943ms        17.84%       8.752ms      38.052us       0.000us         0.00%       1.117ms       4.855us           230  
+                                Activity Buffer Request         3.92%       1.921ms         3.92%       1.921ms       1.921ms       0.000us         0.00%       0.000us       0.000us             1  
+                                       aten::clamp_min_         3.45%       1.690ms        10.05%       4.933ms      29.017us     168.011us         3.47%     168.011us       0.988us           170  
+                                    aten::empty_strided         3.44%       1.687ms         3.44%       1.687ms       7.333us       0.000us         0.00%       0.000us       0.000us           230  
+                                           aten::conv2d         2.93%       1.436ms        78.90%      38.709ms      96.773us       0.000us         0.00%       6.384ms      15.961us           400  
+                                        cudaMemsetAsync         2.73%       1.338ms         2.73%       1.338ms      19.111us       0.000us         0.00%       0.000us       0.000us            70  
+                                     aten::_convolution         2.30%       1.129ms        27.63%      13.557ms      67.784us       0.000us         0.00%       2.643ms      13.217us           200  
+                                  cudaFuncGetAttributes         2.21%       1.086ms         2.21%       1.086ms       5.715us       0.000us         0.00%       0.000us       0.000us           190  
+                                             aten::add_         1.87%     916.621us         6.00%       2.946ms      36.827us      76.285us         1.57%      76.285us       0.954us            80  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 49.062ms
+Self CUDA time total: 4.845ms
+
+aten::copy_ calls= 240 self_cpu_us= 2022.1119999999923 self_device_us= 1146.7840000000865
+aten::to calls= 230 self_cpu_us= 337.0169999999848 self_device_us= 0.0
+aten::_to_copy calls= 230 self_cpu_us= 1943.1190000000406 self_device_us= 0.0
+aten::cudnn_convolution calls= 200 self_cpu_us= 6453.478000000177 self_device_us= 2643.4960000000247
