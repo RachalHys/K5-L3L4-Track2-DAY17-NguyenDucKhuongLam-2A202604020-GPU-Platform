@@ -1,0 +1,63 @@
+cold start 0.1s from results/s1.json · trace seed 1819
+  t=  0s  in=  7  waiting=   0  ready= 1 starting= 0  cpu= 9.0%  ▮
+  t=  1s  in=  3  waiting=   0  ready= 1 starting= 0  cpu= 3.3%  ▮
+  t=  2s  in=  5  waiting=   3  ready= 1 starting= 0  cpu= 9.7%  ▮
+  t=  3s  in=  7  waiting=   2  ready= 1 starting= 0  cpu=12.0%  ▮
+  t=  4s  in=  8  waiting=   2  ready= 1 starting= 0  cpu=12.0%  ▮
+  t=  5s  in=  5  waiting=   0  ready= 1 starting= 0  cpu=12.0%  ▮
+  t=  6s  in=  8  waiting=   0  ready= 1 starting= 0  cpu=10.5%  ▮
+  t=  7s  in=  3  waiting=   0  ready= 1 starting= 0  cpu= 6.0%  ▮
+  t=  8s  in= 10  waiting=   1  ready= 1 starting= 0  cpu=12.0%  ▮
+  t=  9s  in=  8  waiting=   1  ready= 1 starting= 0  cpu=12.0%  ▮
+  t= 10s  in= 19  waiting=  12  ready= 1 starting= 1  cpu=12.0%  ▮▯
+  t= 11s  in= 19  waiting=  16  ready= 2 starting= 0  cpu=10.5%  ▮▮
+  t= 12s  in= 14  waiting=  14  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 13s  in= 13  waiting=  11  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 14s  in= 11  waiting=   6  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 15s  in= 10  waiting=   0  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 16s  in= 23  waiting=   7  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 17s  in= 14  waiting=   5  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 18s  in= 18  waiting=   7  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 19s  in= 27  waiting=  18  ready= 2 starting= 0  cpu=12.0%  ▮▮
+  t= 20s  in= 24  waiting=  26  ready= 2 starting= 1  cpu=12.0%  ▮▮▯
+  t= 21s  in= 20  waiting=  23  ready= 3 starting= 0  cpu=11.0%  ▮▮▮
+  t= 22s  in= 18  waiting=  16  ready= 3 starting= 0  cpu=12.5%  ▮▮▮
+  t= 23s  in= 21  waiting=  13  ready= 3 starting= 0  cpu=12.0%  ▮▮▮
+  t= 24s  in= 35  waiting=  24  ready= 3 starting= 0  cpu=12.0%  ▮▮▮
+  t= 25s  in= 17  waiting=  17  ready= 3 starting= 1  cpu=12.0%  ▮▮▮▯
+  t= 26s  in= 28  waiting=  14  ready= 4 starting= 0  cpu=11.3%  ▮▮▮▮
+  t= 27s  in= 11  waiting=   0  ready= 4 starting= 0  cpu=10.9%  ▮▮▮▮
+  t= 28s  in= 17  waiting=   0  ready= 4 starting= 0  cpu= 6.4%  ▮▮▮▮
+  t= 29s  in= 36  waiting=   0  ready= 4 starting= 0  cpu=12.0%  ▮▮▮▮
+  t= 30s  in= 28  waiting=   0  ready= 4 starting= 0  cpu=12.0%  ▮▮▮▮
+  t= 31s  in= 28  waiting=   0  ready= 4 starting= 0  cpu=10.5%  ▮▮▮▮
+  t= 32s  in= 31  waiting=   0  ready= 4 starting= 0  cpu=11.6%  ▮▮▮▮
+  t= 33s  in= 25  waiting=   0  ready= 4 starting= 0  cpu= 9.4%  ▮▮▮▮
+  t= 34s  in= 32  waiting=   0  ready= 4 starting= 0  cpu=12.0%  ▮▮▮▮
+  t= 35s  in= 40  waiting=   4  ready= 4 starting= 1  cpu= 7.1%  ▮▮▮▮▯
+  t= 36s  in= 38  waiting=  32  ready= 5 starting= 0  cpu= 8.7%  ▮▮▮▮▮
+  t= 37s  in= 37  waiting=  29  ready= 5 starting= 0  cpu=12.0%  ▮▮▮▮▮
+  t= 38s  in= 41  waiting=  30  ready= 5 starting= 0  cpu=12.0%  ▮▮▮▮▮
+  t= 39s  in= 64  waiting=  54  ready= 5 starting= 0  cpu=12.0%  ▮▮▮▮▮
+  t= 40s  in= 68  waiting=  82  ready= 5 starting= 3  cpu=12.0%  ▮▮▮▮▮▯▯▯
+  t= 41s  in= 78  waiting=  99  ready= 8 starting= 0  cpu=10.9%  ▮▮▮▮▮▮▮▮
+  t= 42s  in= 61  waiting=  96  ready= 8 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮
+  t= 43s  in= 81  waiting= 113  ready= 8 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮
+  t= 44s  in= 63  waiting= 112  ready= 8 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮
+  t= 45s  in= 71  waiting= 119  ready= 8 starting= 3  cpu=12.0%  ▮▮▮▮▮▮▮▮▯▯▯
+  t= 46s  in= 62  waiting=  96  ready=11 starting= 0  cpu=11.2%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 47s  in= 74  waiting=  82  ready=11 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 48s  in= 74  waiting=  68  ready=11 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 49s  in= 72  waiting=  52  ready=11 starting= 0  cpu=12.0%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 50s  in=  2  waiting=   0  ready=11 starting= 0  cpu= 8.9%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 51s  in=  3  waiting=   0  ready=11 starting= 0  cpu= 0.4%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 52s  in=  4  waiting=   0  ready=11 starting= 0  cpu= 0.5%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 53s  in=  2  waiting=   0  ready=11 starting= 0  cpu= 0.3%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 54s  in=  0  waiting=   0  ready=11 starting= 0  cpu= 0.0%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 55s  in=  5  waiting=   0  ready=11 starting=-10  cpu= 0.7%  ▮▮▮▮▮▮▮▮▮▮▮
+  t= 56s  in=  0  waiting=   0  ready= 1 starting= 0  cpu= 0.0%  ▮
+  t= 57s  in=  3  waiting=   0  ready= 1 starting= 0  cpu= 4.5%  ▮
+  t= 58s  in=  3  waiting=   0  ready= 1 starting= 0  cpu= 4.5%  ▮
+  t= 59s  in=  3  waiting=   0  ready= 1 starting= 0  cpu= 4.5%  ▮
+
+  policy=queue  p95 wait 2.3s  worker-seconds 265

@@ -51,5 +51,17 @@
   Do not overwrite recorded benchmark tags when repeating a measurement.
 
 - Profiler stdout logs contain intentional alignment whitespace. Preserve raw
-  `results/s1/logs/*.log` bytes; exclude these logs from whitespace-only checks
-  instead of trimming measured output when preparing commits.
+  `results/s1/logs/*.log` and `results/s2/logs/*.log` bytes; exclude these logs
+  from whitespace-only checks instead of trimming measured output for commits.
+
+- S2 predictions are committed before measurements; preserve their bytes and mtime.
+  The matrix uses 8 workers; scaling 1/2/4/8 is a separate experiment. CLI output
+  paths are fixed, so archive old raw evidence before repeating a measurement.
+- S2 uses standard-library spawn pools, ordered/bounded async, full parcel IDs
+  with CRC32, and a short queue policy. Keep policy_cpu unchanged. The sim's
+  Obs.running counts service within a time step; live counts active tasks.
+- Validate S2 with unittest discovery under `submission/s2` (`test_s2.py`),
+  the official CLI, and `sha256sum -c FROZEN.sha256`.
+  Simulated cost comparisons require the same trace and cold start. Live served
+  counts task starts; its scale-down timeline can show negative starting because
+  ready is sampled before resizing. Preserve the frozen runner and raw output.

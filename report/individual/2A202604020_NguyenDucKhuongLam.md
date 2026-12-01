@@ -16,7 +16,7 @@
 
 Sau khi chuẩn bị môi trường và dữ liệu ở CP1, S1 được thực hiện trên RTX 5060 Ti bằng công cụ đo chuẩn của lab. Pipeline gốc được đo làm mốc (baseline), sau đó phân tích thời gian bằng profiler và thử lần lượt 11 thay đổi. Các thử nghiệm tập trung vào kiểu số FP32/FP16, cách bố trí bộ nhớ, kích thước batch, chuẩn hóa ảnh và truyền dữ liệu CPU–GPU.
 
-Cấu hình được chọn là **conv_bn_fusion**, đạt tốc độ suy luận **3,26 lần** và huấn luyện **3,04 lần** baseline. S2 và S3 chưa thực hiện; số liệu S1 đã được xuất để sử dụng cho các phần tiếp theo.
+Cấu hình được chọn là **conv_bn_fusion**, đạt tốc độ suy luận **3,26 lần** và huấn luyện **3,04 lần** baseline. S2 hoàn thành các phép đo song song, chia dữ liệu và autoscale trên CPU. S3 chưa thực hiện; số liệu S1/S2 đã được xuất cho phần thiết kế.
 
 ## 3. Kết quả và bằng chứng
 
@@ -56,7 +56,20 @@ Các bằng chứng chính:
 
 ### S2 — Cụm worker
 
-Môi trường S2 đã kiểm tra đạt. Dự đoán, matrix, đường scaling, chia dữ liệu và autoscale chưa thực hiện. Công cụ kiểm tra gợi ý 8 worker; số worker cho matrix sẽ được chọn khi lập dự đoán trước phép đo.
+S2 dùng 8 worker cho matrix, có dự đoán được lưu và commit trước khi đo. Sau khi sửa pickle, bảo vệ điểm tạo pool dưới spawn và giới hạn async, matrix chạy đủ 12/12 ô.
+
+| Hạng mục | Kết quả chính |
+|---|---|
+| W1 — Python thuần | Process nhanh 3,66× so với tuần tự; threads không tăng tốc |
+| W2 — SHA-256 | Threads nhanh 6,73×; thư viện nhả GIL khi băm khối lớn |
+| W3 — IO cục bộ | Async nhanh 7,92×, với tối đa 8 yêu cầu đồng thời |
+| Scaling W1 | 8 process nhanh 4,07× so với 1 process; Amdahl s ≈ 9,77% |
+| Chia dữ liệu | 6.000 kiện xử lý đúng một lần, không thiếu/trùng; imbalance 1,0233× |
+| Autoscale cùng tải | CPU → queue: p95 chờ 209 → 4 s; chi phí 47.856,4 → 529,6 |
+
+Chi phí autoscale gồm worker-giây và phần phạt chờ quá SLO 2 giây theo lab. Queue dùng nhiều worker-giây hơn để giảm hàng đợi, nhưng p95 vẫn vượt SLO; chưa thể kết luận bảo đảm độ trễ cho mọi tải.
+
+[Dự đoán ban đầu](../../submission/s2/predictions.yaml) và [FINDINGS.md](../../submission/s2/FINDINGS.md) trình bày dự đoán so với số đo, fit Amdahl và so sánh policy. Bằng chứng gồm [matrix](../../results/s2/matrix.json), [scaling](../../results/s2/scale_w1_processes.json), [shard](../../results/s2/shard.json), [CPU](../../results/s2/autoscale_cpu_sim.json), [queue](../../results/s2/autoscale_queue_sim.json) và [s2.json](../../results/s2.json).
 
 ### S3 — Thiết kế ứng dụng
 
@@ -66,9 +79,11 @@ Thiết kế S3 chưa thực hiện. Phần này sẽ dùng số liệu S1/S2 đ
 
 Tăng batch lên 64 giúp giảm số lần gọi model và số bước cập nhật tham số. Ảnh được giữ ở dạng uint8 khi truyền sang GPU, rồi chuẩn hóa theo batch trong `forward`. Cách tổ chức này giữ nguyên phép resize PIL và bảo đảm cả benchmark lẫn profiler dùng cùng một đường xử lý đầu vào.
 
-Cấu hình cuối kết hợp AMP FP16, bộ nhớ channels-last và truyền bất đồng bộ với bộ nhớ ghim cho train. Khi suy luận, pinning được tắt theo kết quả đo; Conv và BatchNorm được gộp bằng API PyTorch chuẩn trước khi chuyển model sang FP16. Các thay đổi chỉ nằm trong pipeline được phép chỉnh sửa.
+Cấu hình cuối kết hợp AMP FP16, bộ nhớ channels-last và truyền bất đồng bộ với bộ nhớ ghim cho train. Khi suy luận, pinning được tắt theo kết quả đo; Conv và BatchNorm được gộp bằng API PyTorch chuẩn trước khi chuyển model sang FP16. Các thay đổi S1 chỉ nằm trong pipeline được phép chỉnh sửa.
 
 Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi huấn luyện vẫn nhanh hơn baseline 3,04 lần. Phân tích tác động riêng và các đánh đổi nằm trong OPTIMISE.
+
+S2 dùng các cơ chế của thư viện chuẩn: pool spawn, `starmap`, Semaphore và CRC32 trên toàn ID kiện. Policy queue dựa vào backlog và năng lực xử lý, giữ worker đang khởi động và chờ trước khi giảm; không thêm framework cho bài thực hành.
 
 ## 5. Khó khăn và cách xử lý
 
@@ -76,21 +91,25 @@ Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi 
 
 Ở S1, AMP tại batch 16 chưa cải thiện suy luận. Pinning cũng cho kết quả khác nhau giữa train và inference. Các phép thử được giữ lại để giải thích vì sao một kỹ thuật phổ biến chỉ có lợi trong điều kiện phù hợp, thay vì áp dụng đồng loạt.
 
+Ở S2, lambda không pickle được dưới spawn, còn tạo pool khi import khiến process con khởi tạo lặp. Việc chia theo kho và dùng `hash()` cũng gây lệch tải, thiếu/trùng kiện. Các lỗi được sửa riêng; kết quả và log trước/sau được giữ để đối chiếu trong FINDINGS.
+
 ## 6. Tự đánh giá
 
 | Checkpoint | Trạng thái |
 |---|---|
 | CP1 — Môi trường và MSSV | Hoàn tất môi trường, dữ liệu và định danh |
 | CP2 — GPU | Hoàn thành baseline, profile, 11 lượt thử, phân tích và xuất kết quả |
-| CP3 — Song song | Chưa thực hiện |
-| CP4 — Chia dữ liệu và autoscale | Chưa thực hiện |
+| CP3 — Song song | Hoàn thành dự đoán, spawn, matrix 12/12, scaling và Amdahl |
+| CP4 — Chia dữ liệu và autoscale | Shard đạt, so sánh hai policy, chạy live bổ sung và xuất kết quả |
 | CP5 — Thiết kế và tự kiểm | Chưa thực hiện |
 
 Kiểm tra riêng phần script S1 đạt **25/25 điểm ước tính công khai**. Cả 12 lượt hợp lệ trên GPU, đạt yêu cầu về độ khớp, loss và tính nhất quán thời gian; 15 file FROZEN nguyên vẹn. Ngưỡng GPU chưa hiệu chuẩn và phần TA/vấn đáp chưa được chấm. Mỗi cấu hình được đo một lượt, nên chênh lệch nhỏ chưa đủ để kết luận về độ ổn định.
 
-Mốc chuẩn bị được lưu ở commit `60ca204`; mỗi lượt S1 có commit ghép đúng mã nguồn và kết quả đo. Bảng phiên bản liên kết các mốc để đối chiếu.
+Phần script S2 đạt **30/30 điểm ước tính công khai**; 7 kiểm tra S2 và 11 kiểm tra có sẵn đều đạt. [Kết quả chấm](../../results/score_public.json) hiện là **55/67 điểm script** cho toàn repo, do S3 chưa thực hiện. Điểm TA và seed ẩn chưa được chấm.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường GPU, đọc profile, tối ưu và kiểm tra pipeline S1, đồng thời gợi ý nội dung và cách trình bày báo cáo, STACK.md.
+Mốc chuẩn bị được lưu ở commit `60ca204`; mỗi lượt S1 có commit ghép đúng mã nguồn và kết quả đo. Bảng phiên bản liên kết các mốc để đối chiếu. S2 lưu riêng dự đoán ở `b921a0e`, rồi đến mốc CP3 và CP4 trong lịch sử Git.
+
+Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường, đọc profile và kiểm tra tối ưu S1; giải thích spawn/GIL và gợi ý executor, chia dữ liệu, autoscale S2; gợi ý biên tập báo cáo và STACK.md.
 
 ## 7. Tài liệu tham khảo
 
@@ -99,3 +118,4 @@ Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường GPU, đ�
 - [PyTorch — Previous Versions](https://pytorch.org/get-started/previous-versions/): phiên bản PyTorch, torchvision và CUDA.
 - [STACK.md](../../submission/s1/STACK.md): cấu hình thực tế và nguồn NVIDIA về tương thích GPU.
 - [OPTIMISE.md](../../submission/s1/OPTIMISE.md): phân tích thực nghiệm và tài liệu PyTorch về các kỹ thuật tối ưu.
+- [docs/s2-cluster.md](../../docs/s2-cluster.md) và [FINDINGS.md](../../submission/s2/FINDINGS.md): yêu cầu S2, kết quả và tài liệu Python tham khảo.

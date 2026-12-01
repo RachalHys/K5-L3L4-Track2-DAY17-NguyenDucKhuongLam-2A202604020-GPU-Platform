@@ -1,0 +1,174 @@
+lab/common.py: OK
+lab/s1/bench.py: OK
+lab/s1/prepare_data.py: OK
+lab/s2/workloads.py: OK
+lab/s2/iosrv.py: OK
+lab/s2/measure.py: OK
+lab/s2/cluster.py: OK
+lab/s2/sim.py: OK
+lab/s2/trace.py: OK
+lab/s2/distdata.py: OK
+lab/s2/spawncheck.py: OK
+lab/s3/check.py: OK
+grader/evaluate.py: OK
+grader/reference_costs.json: OK
+grader/thresholds.py: OK
+PASS: workspace identity
+PASS: all 15 FROZEN files unchanged
+PASS: lab/s1/__init__.py preserved
+PASS: lab/s1/bench.py preserved
+PASS: lab/s1/pipeline.py preserved
+PASS: lab/s1/prepare_data.py preserved
+PASS: results/env.json preserved
+PASS: results/local.json preserved
+PASS: results/s1.json preserved
+PASS: results/s1/bench_amp.json preserved
+PASS: results/s1/bench_baseline.json preserved
+PASS: results/s1/bench_channels_last.json preserved
+PASS: results/s1/bench_conv_bn_fusion.json preserved
+PASS: results/s1/bench_gpu_normalize.json preserved
+PASS: results/s1/bench_infer_batch64.json preserved
+PASS: results/s1/bench_infer_half.json preserved
+PASS: results/s1/bench_input_forward.json preserved
+PASS: results/s1/bench_model_input.json preserved
+PASS: results/s1/bench_pinned_transfer.json preserved
+PASS: results/s1/bench_train_batch64.json preserved
+PASS: results/s1/bench_train_pinned.json preserved
+PASS: results/s1/logs/bench_amp.log preserved
+PASS: results/s1/logs/bench_baseline.log preserved
+PASS: results/s1/logs/bench_channels_last.log preserved
+PASS: results/s1/logs/bench_conv_bn_fusion.log preserved
+PASS: results/s1/logs/bench_gpu_normalize.log preserved
+PASS: results/s1/logs/bench_infer_batch64.log preserved
+PASS: results/s1/logs/bench_infer_half.log preserved
+PASS: results/s1/logs/bench_input_forward.log preserved
+PASS: results/s1/logs/bench_model_input.log preserved
+PASS: results/s1/logs/bench_pinned_transfer.log preserved
+PASS: results/s1/logs/bench_train_batch64.log preserved
+PASS: results/s1/logs/bench_train_pinned.log preserved
+PASS: results/s1/logs/export.log preserved
+PASS: results/s1/logs/export_conv_bn_fusion.log preserved
+PASS: results/s1/logs/fusion_check.log preserved
+PASS: results/s1/logs/infer_channels_last_profile.log preserved
+PASS: results/s1/logs/model_check.log preserved
+PASS: results/s1/logs/preprocess_check.log preserved
+PASS: results/s1/logs/profile_baseline.log preserved
+PASS: results/s1/logs/profile_conv_bn_fusion.log preserved
+PASS: results/s1/logs/profile_train_pinned.log preserved
+PASS: results/s1/logs/report.log preserved
+PASS: results/s1/logs/report_final.log preserved
+PASS: results/s1/logs/submission_check.log preserved
+PASS: results/s1/logs/validation.log preserved
+PASS: results/s1/logs/validation_final.log preserved
+PASS: results/s1/profile_baseline_summary.json preserved
+PASS: results/s1/profile_conv_bn_fusion_summary.json preserved
+PASS: results/s1/profile_train_pinned_summary.json preserved
+PASS: submission/s1/OPTIMISE.md preserved
+PASS: submission/s1/versions/EXPERIMENT_LOG.md preserved
+PASS: submission/s1/versions/README.md preserved
+PASS: submission/s1/versions/amp/pipeline.py preserved
+PASS: submission/s1/versions/baseline/pipeline.py preserved
+PASS: submission/s1/versions/channels_last/pipeline.py preserved
+PASS: submission/s1/versions/conv_bn_fusion/pipeline.py preserved
+PASS: submission/s1/versions/gpu_normalize/pipeline.py preserved
+PASS: submission/s1/versions/infer_batch64/pipeline.py preserved
+PASS: submission/s1/versions/infer_half/pipeline.py preserved
+PASS: submission/s1/versions/input_forward/pipeline.py preserved
+PASS: submission/s1/versions/model_input/pipeline.py preserved
+PASS: submission/s1/versions/pinned_transfer/pipeline.py preserved
+PASS: submission/s1/versions/train_batch64/pipeline.py preserved
+PASS: submission/s1/versions/train_pinned/pipeline.py preserved
+PASS: STACK only updates completed S2 status
+PASS: policy_cpu and all other policy definitions unchanged
+PASS: prediction SHA-256 unchanged
+PASS: prediction matches committed original bytes
+PASS: prediction fingerprint and mtime match matrix_initial
+PASS: prediction commit precedes matrix_initial
+PASS: prediction fingerprint and mtime match matrix
+PASS: prediction commit precedes matrix
+PASS: matrix 12/12 successful with 8 workers
+PASS: scaling includes 1/2/4/8 processes
+PASS: Amdahl fit agrees with reported value
+PASS: shard exactly once and balanced
+PASS: imbalance formula matches counts
+PASS: cpu uses same seed and real S1 cold start
+PASS: cpu serves entire trace
+PASS: cpu cost follows lab formula
+PASS: queue uses same seed and real S1 cold start
+PASS: queue serves entire trace
+PASS: queue cost follows lab formula
+PASS: queue improves cost, reported p95 is 4 seconds
+PASS: live task-start counts match report
+PASS: export matches raw matrix
+PASS: export matches raw scale_w1_processes
+PASS: export matches raw shard
+PASS: export matches raw autoscale_cpu_sim
+PASS: export matches raw autoscale_queue_sim
+PASS: export matches raw autoscale_queue_live
+PASS: official public script S2 = 30/30
+PASS: overall scripted score = 55/67; S3 pending
+PASS: local link submission/s2/FINDINGS.md -> predictions.yaml
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/matrix_initial.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/logs/spawn_initial.log
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/matrix.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/scale_w1_processes.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/logs/amdahl_fit.log
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/shard_initial.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/shard.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s1.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/autoscale_cpu_sim.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/autoscale_queue_sim.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/autoscale_queue_live.json
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/logs/tests_final.log
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/logs/infrastructure_tests.log
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2/logs/grade.log
+PASS: local link submission/s2/FINDINGS.md -> ../../results/s2.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/student.txt
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/env.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/env.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/local.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../lab/s1/prepare_data.py
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/STACK.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/OPTIMISE.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s1/bench_baseline.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s1/bench_conv_bn_fusion.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s1.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/OPTIMISE.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/versions/README.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s1/logs/validation_final.log
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s2/predictions.yaml
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s2/FINDINGS.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2/matrix.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2/scale_w1_processes.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2/shard.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2/autoscale_cpu_sim.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2/autoscale_queue_sim.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/s2.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../docs/s3-design.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../results/score_public.json
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../CHECKPOINTS.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../RUBRIC.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../SUBMISSION.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../docs/setup.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../docs/s1-gpu.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/STACK.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s1/OPTIMISE.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../docs/s2-cluster.md
+PASS: local link report/individual/2A202604020_NguyenDucKhuongLam.md -> ../../submission/s2/FINDINGS.md
+PASS: local link submission/s1/STACK.md -> ../student.txt
+PASS: local link submission/s1/STACK.md -> ../../results/env.json
+PASS: local link submission/s1/STACK.md -> ../../results/s1.json
+PASS: local link submission/s1/STACK.md -> ../../results/local.json
+PASS: local link submission/s1/STACK.md -> ../s2/FINDINGS.md
+PASS: local link submission/s1/STACK.md -> ../../results/s1/bench_baseline.json
+PASS: local link submission/s1/STACK.md -> ../../results/s1/bench_conv_bn_fusion.json
+PASS: local link submission/s1/STACK.md -> ../../results/s1/profile_conv_bn_fusion_summary.json
+PASS: local link submission/s1/STACK.md -> OPTIMISE.md
+PASS: local link report/individual/README.md -> 2A202604020_NguyenDucKhuongLam.md
+PASS: local link report/individual/README.md -> ../../SUBMISSION.md
+PASS: local link report/individual/README.md -> ../../submission/s1/STACK.md
+PASS: local link report/individual/README.md -> ../../submission/s1/OPTIMISE.md
+PASS: local link report/individual/README.md -> ../../submission/s2/FINDINGS.md
+PASS: required seven report sections retained
+PASS: single tool/purpose disclosure sentence
+Final evidence validation passed; measurements were read without alteration.

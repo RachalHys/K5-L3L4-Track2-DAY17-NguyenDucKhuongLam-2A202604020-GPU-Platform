@@ -88,7 +88,7 @@ if torch.cuda.is_available():
 PY
 ```
 
-[local.json](../../results/local.json) ghi nhận Python, spawn và IO cục bộ đều đạt. Công cụ kiểm tra gợi ý 8 worker cho S2; số worker thực tế sẽ được chọn trước khi lập dự đoán và đo matrix.
+[local.json](../../results/local.json) ghi nhận Python, spawn và IO cục bộ đều đạt. S2 chọn 8 worker theo gợi ý này, lưu dự đoán trước khi đo matrix; kết quả và phân tích nằm trong [FINDINGS.md](../s2/FINDINGS.md). S2 chỉ dùng CPU và thư viện chuẩn, không cài thêm gói.
 
 ## 6. Bằng chứng thực thi S1
 

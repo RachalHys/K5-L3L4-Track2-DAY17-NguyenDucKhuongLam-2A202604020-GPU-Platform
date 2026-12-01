@@ -1,0 +1,20 @@
+GPU speed-up targets are provisional: not calibrated for official grading yet.
+See RUBRIC.md. This self-check is a practice estimate, not a calibrated GPU score.
+
+Public self-check · scripted points only (estimate)
+  ✓  3/3  s1.baseline valid on a GPU
+  ✓  6/6  s1.≥3 optimised runs, predictions unchanged
+  ✓  8/8  s1.infer speed-up 3.26× (floor 2.0× for NVIDIA GeForce RTX 5060 Ti)
+  ✓  4/4  s1.train speed-up 3.37×, loss not worse
+  ✓  2/2  s1.timings internally consistent
+  ✓  2/2  s1.results/s1.json exported from a real run
+  ✓  3/3  s2.predictions saved before measuring
+  ✓  6/6  s2.matrix: 12/12 cells ran
+  ✓  3/3  s2.demo_spawn runs under spawn
+  ✓  4/4  s2.shard: every parcel exactly once
+  ✓  3/3  s2.shard: imbalance 1.02× (≤ 1.25)
+  ✓  8/8  s2.queue policy cost vs reference on public seeds (×1.02, ×0.90, ×1.18, ×0.93, ×1.05, ×0.91; ≤ ×1.25 = full)
+  ✓  3/3  s2.w1 scaling curve measured (efficiency shape checked by TA)
+  ✗  0/12 s3.consistency checks 0/1
+
+  ███████████████████████····· 55/67 scripted   + 33 judged by TA (RUBRIC.md) + up to 10 bonus

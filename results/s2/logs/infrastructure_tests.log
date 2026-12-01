@@ -1,0 +1,16 @@
+test_uncalibrated_gpu_score_is_labelled (test_starter_contracts.GradingStatusTests.test_uncalibrated_gpu_score_is_labelled) ... ok
+test_empty_scalar_list_and_invalid_yaml_report_failure_without_crashing (test_starter_contracts.ManifestTests.test_empty_scalar_list_and_invalid_yaml_report_failure_without_crashing) ... ok
+test_file_count_boundaries (test_starter_contracts.ManifestTests.test_file_count_boundaries) ... ok
+test_two_multidocument_files_count_as_two_files (test_starter_contracts.ManifestTests.test_two_multidocument_files_count_as_two_files) ... ok
+test_bad_yaml_is_reported (test_starter_contracts.MatrixWorkersTests.test_bad_yaml_is_reported) ... ok
+test_matrix_rejects_mismatch_before_starting_io_or_tasks (test_starter_contracts.MatrixWorkersTests.test_matrix_rejects_mismatch_before_starting_io_or_tasks) ... ok
+test_matrix_uses_the_predicted_count (test_starter_contracts.MatrixWorkersTests.test_matrix_uses_the_predicted_count) ... ok
+test_mismatched_cli_count_is_rejected_before_measuring (test_starter_contracts.MatrixWorkersTests.test_mismatched_cli_count_is_rejected_before_measuring) ... ok
+test_placeholder_and_non_integer_counts_are_rejected (test_starter_contracts.MatrixWorkersTests.test_placeholder_and_non_integer_counts_are_rejected) ... ok
+test_clone_failure_stops_before_environment_check (test_starter_contracts.NotebookSetupTests.test_clone_failure_stops_before_environment_check) ... ok
+test_existing_wrong_branch_is_preserved_and_reported (test_starter_contracts.NotebookSetupTests.test_existing_wrong_branch_is_preserved_and_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.024s
+
+OK

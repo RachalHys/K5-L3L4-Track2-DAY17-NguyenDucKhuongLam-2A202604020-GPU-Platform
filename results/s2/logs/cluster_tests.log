@@ -1,0 +1,9 @@
+test_queue_counts_starting_workers_and_eventually_scales_down (test_s2.ClusterTests.test_queue_counts_starting_workers_and_eventually_scales_down) ... ok
+test_queue_generalizes_to_other_traces_and_cold_starts (test_s2.ClusterTests.test_queue_generalizes_to_other_traces_and_cold_starts) ... ok
+test_shard_balances_skewed_depots (test_s2.ClusterTests.test_shard_balances_skewed_depots) ... ok
+test_shard_is_stable_across_hash_seeds (test_s2.ClusterTests.test_shard_is_stable_across_hash_seeds) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.055s
+
+OK

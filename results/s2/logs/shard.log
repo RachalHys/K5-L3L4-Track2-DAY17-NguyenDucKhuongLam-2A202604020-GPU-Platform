@@ -1,0 +1,8 @@
+
+6000 parcels over 4 processes
+  rank 0  ██████████████··············  1535
+  rank 1  ██████████████··············  1474
+  rank 2  ██████████████··············  1464
+  rank 3  ██████████████··············  1527
+
+  processed once 6000   duplicates 0   missing 0   imbalance 1.02× (1.00 = perfect)   ✓ correct
