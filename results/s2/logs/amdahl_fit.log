@@ -1,0 +1,6 @@
+Fit inverse speedup: T(n)/T(1) = s + (1-s)/n; least squares for n=2,4,8
+s = 0.09769805810626961 serial/overhead percent = 9.769805810626961 asymptotic model limit = 10.23561797832527
+n= 1 seconds= 1.343469475999882 speedup= 1.0 efficiency= 1.0 fitted_speedup= 1.0
+n= 2 seconds= 0.7149972460001663 speedup= 1.8789855254904988 efficiency= 0.9394927627452494 fitted_speedup= 1.8219946598524248
+n= 4 seconds= 0.39385125299941137 speedup= 3.4111088025455385 efficiency= 0.8527772006363846 fitted_speedup= 3.093355518446417
+n= 8 seconds= 0.33023839099951147 speedup= 4.06818078277843 efficiency= 0.5085225978473038 fitted_speedup= 4.750914294432433

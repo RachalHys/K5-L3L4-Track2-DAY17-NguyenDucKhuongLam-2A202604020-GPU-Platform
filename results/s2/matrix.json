@@ -1,0 +1,45 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 1.2356820610002615,
+    "w1/threads": 1.3338390440003423,
+    "w1/processes": 0.33720583800004533,
+    "w1/async": 1.2554783470004622,
+    "w2/sequential": 1.1765179509993686,
+    "w2/threads": 0.17491883599996072,
+    "w2/processes": 0.3274110100001053,
+    "w2/async": 1.1739050650003264,
+    "w3/sequential": 5.878648467000858,
+    "w3/threads": 0.7624035509998066,
+    "w3/processes": 0.8161261249997551,
+    "w3/async": 0.7427036250001038
+  },
+  "time": 1796142643.9898252,
+  "fingerprint": {
+    "python": "3.12.3",
+    "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "cpu_count": 16,
+    "node_hash": "32b4ec6482e0",
+    "time": 1796142643.9898655,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "driver": "610.88",
+      "memory": "16311 MiB",
+      "uuid_hash": "c51b7cea5ef6"
+    },
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "capability": [
+      12,
+      0
+    ],
+    "cudnn": 92400,
+    "mps_available": false
+  },
+  "predictions_sha": "a4858cf7b434d0fc",
+  "predictions_mtime": 1796142391.0738707
+}

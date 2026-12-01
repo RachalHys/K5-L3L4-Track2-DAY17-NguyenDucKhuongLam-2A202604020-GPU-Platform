@@ -1,0 +1,8 @@
+test_async_bounds_concurrency_and_preserves_order (test_s2.ExecutorTests.test_async_bounds_concurrency_and_preserves_order) ... ok
+test_async_rejects_zero_workers (test_s2.ExecutorTests.test_async_rejects_zero_workers) ... ok
+test_runners_preserve_multi_argument_results_and_order (test_s2.ExecutorTests.test_runners_preserve_multi_argument_results_and_order) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.097s
+
+OK

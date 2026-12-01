@@ -1,0 +1,21 @@
+  w1/processes: AttributeError: Can't pickle local object 'run_processes.<locals>.<lambda>'
+  w2/processes: AttributeError: Can't pickle local object 'run_processes.<locals>.<lambda>'
+  w3/processes: AttributeError: Can't pickle local object 'run_processes.<locals>.<lambda>'
+  w3/async: NotImplementedError: TODO: section 2, stage 4
+
+speed-up vs sequential, n=8 workers (higher is better)
+  w1 sequential  ████························  1.00×  (1.23s)
+  w1 threads     ███·························  0.90×  (1.36s)
+  w1 processes   ···························· failed
+  w1 async       ███·························  0.98×  (1.25s)
+
+  w2 sequential  ████························  1.00×  (1.20s)
+  w2 threads     █████████████████████·······  6.05×  (0.20s)
+  w2 processes   ···························· failed
+  w2 async       ███·························  1.00×  (1.21s)
+
+  w3 sequential  ████························  1.00×  (5.88s)
+  w3 threads     ███████████████████████████·  7.73×  (0.76s)
+  w3 processes   ···························· failed
+  w3 async       ···························· failed
+
