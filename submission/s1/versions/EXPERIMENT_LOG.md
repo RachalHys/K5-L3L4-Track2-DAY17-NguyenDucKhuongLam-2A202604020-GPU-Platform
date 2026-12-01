@@ -25,3 +25,9 @@ Kết quả channels_last: train 1241.98, inference 2821.47 ảnh/s; agreement 1
 Profile trực tiếp `infer_step` trên model channels_last đã train ghi 230 lần `aten::_to_copy` trong 10 batch, CUDA `copy_` khoảng 1,147 ms trên tổng self CUDA 4,845 ms. Autocast mở lại mỗi batch làm việc chuyển weights lặp lại. Thử riêng chuẩn bị model inference bằng FP16 một lần; giữ AMP train, layout và batch size. Chi phí chuyển model được tính trong cold start; không đưa preprocessing ra ngoài vùng đo.
 
 Kết quả infer_half: train 1417.85, inference 2534.04 ảnh/s; agreement 1.000. Chuyển model FP16 một lần vẫn chưa giúp throughput ở batch 16; không xem giảm copy là bằng chứng tăng tốc end-to-end.
+
+## Lượt train_batch64 — nhận định trước khi sửa
+
+Baseline có 625 optimizer step cho 10.000 ảnh; profile ghi overhead launch và optimizer đáng kể so với kernel nhỏ. Thử riêng batch train 16 → 64 để giảm số step, giữ batch inference 16, AMP, layout và cách chuẩn bị inference. Kiểm tra loss tail vì batch train thay đổi quỹ đạo tối ưu.
+
+Kết quả train_batch64: train 2867.21 ảnh/s, loss tail 1.632227; inference 3606.59 ảnh/s, agreement 1.000.
