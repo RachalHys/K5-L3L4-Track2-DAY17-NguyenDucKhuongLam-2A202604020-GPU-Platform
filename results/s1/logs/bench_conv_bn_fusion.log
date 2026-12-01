@@ -1,0 +1,6 @@
+[s1] train · tag=conv_bn_fusion
+  step    0  loss 2.441
+  step  100  loss 2.374
+     3716 img/s · epoch 2.7s
+[s1] infer · tag=conv_bn_fusion
+     12450 img/s · p50 1.51 ms · p95 1.70 ms · cold 0.1s · agreement 1.000

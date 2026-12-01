@@ -1,0 +1,11 @@
+{
+  "source": "bench_conv_bn_fusion.json",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "valid": true,
+  "X_gpu_img_s": 12449.538286470406,
+  "batch": 64,
+  "p50_ms": 1.5064325002640544,
+  "p95_ms": 1.6997139497107128,
+  "T_cold_s": 0.09937674899992999,
+  "time": 1796140476.6712253
+}

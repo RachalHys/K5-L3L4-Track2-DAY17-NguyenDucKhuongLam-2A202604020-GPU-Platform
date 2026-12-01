@@ -1,0 +1,7 @@
+{
+  "tag": "conv_bn_fusion",
+  "data_wait_ms": 3.4382510002615163,
+  "compute_ms": 11.70941500004119,
+  "time": 1796140467.920595,
+  "device": "cuda"
+}

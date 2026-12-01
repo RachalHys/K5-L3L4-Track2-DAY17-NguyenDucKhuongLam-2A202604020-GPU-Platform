@@ -67,3 +67,9 @@ Kết quả pinned_transfer: train 4128.38, inference 8721.28 ảnh/s; agreement
 Tách tác động pinning theo đường chạy: chỉ tắt pin_memory ở infer_loader, giữ pinning/non_blocking của train và toàn bộ cấu hình còn lại. Mục tiêu là giữ lợi ích train và tránh overhead pinning trên inference; kiểm tra cả throughput, p95 và cold start trước khi chọn export.
 
 Kết quả train_pinned: train 4100.43, inference 12073.91 ảnh/s; p95 2.359 ms; cold start 0.099208 s; loss tail 1.654476; agreement 1.000. Chọn làm source cuối và export vì inference cao nhất trong các lượt đã đo, train đạt 3,35 lần baseline và profiler vẫn dùng được.
+
+## Lượt conv_bn_fusion — nhận định trước khi sửa
+
+Sau các tối ưu cơ bản, profile inference vẫn có 200 lần cudnn_batch_norm trong 10 batch (20 lớp BatchNorm mỗi forward). Trong eval, running statistics đã cố định nên có thể gộp Conv+BatchNorm bằng torch.nn.utils.fuse_conv_bn_eval. Thử riêng fusion ở prepare_for_inference, trước khi chuyển FP16; giữ cách train, batch, layout, normalize và transfer. Kỳ vọng giảm kernel và overhead inference; chi phí fusion phải nằm trong cold start. Kiểm tra agreement ≥ 0,98 vì làm tròn FP16 sau fusion có thể khác tham chiếu.
+
+Kết quả conv_bn_fusion: train 3715.81, inference 12449.54 ảnh/s; p95 1.700 ms; cold 0.099377 s; agreement 1.000. Đã gộp 20 cặp Conv/BN; sai số FP32 trên mẫu kiểm tra 1,431e-6. Giữ fusion vì p95 giảm rõ và inference cao nhất; thay đổi train giữa hai lượt không quy cho fusion do đường train không đổi.

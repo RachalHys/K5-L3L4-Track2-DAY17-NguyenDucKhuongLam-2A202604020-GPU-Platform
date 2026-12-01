@@ -1,0 +1,22 @@
+baseline PASS: GPU, agreement, loss, images, steps, timing, source hash
+amp PASS: GPU, agreement, loss, images, steps, timing, source hash
+channels_last PASS: GPU, agreement, loss, images, steps, timing, source hash
+infer_half PASS: GPU, agreement, loss, images, steps, timing, source hash
+train_batch64 PASS: GPU, agreement, loss, images, steps, timing, source hash
+infer_batch64 PASS: GPU, agreement, loss, images, steps, timing, source hash
+gpu_normalize PASS: GPU, agreement, loss, images, steps, timing, source hash
+model_input PASS: GPU, agreement, loss, images, steps, timing, source hash
+input_forward PASS: GPU, agreement, loss, images, steps, timing, source hash
+pinned_transfer PASS: GPU, agreement, loss, images, steps, timing, source hash
+train_pinned PASS: GPU, agreement, loss, images, steps, timing, source hash
+conv_bn_fusion PASS: GPU, agreement, loss, images, steps, timing, source hash
+PASS: original baseline, final source/export and CUDA profiles
+PASS: 15 FROZEN hashes; S2/infrastructure unchanged; only preparation commit
+3/3: s1.baseline valid on a GPU
+6/6: s1.≥3 optimised runs, predictions unchanged
+8/8: s1.infer speed-up 3.26× (floor 2.0× for NVIDIA GeForce RTX 5060 Ti)
+4/4: s1.train speed-up 3.37×, loss not worse
+2/2: s1.timings internally consistent
+2/2: s1.results/s1.json exported from a real run
+S1 public scripted estimate: 25/25; GPU_THRESHOLDS_CALIBRATED=False
+All S1 checks passed; public GPU targets remain provisional, TA scoring pending

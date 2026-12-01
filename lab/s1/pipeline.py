@@ -102,7 +102,16 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
 
 
 def prepare_for_inference(model, device):
-    return model.to(device).eval().half() if device.type == "cuda" else model.to(device).eval()
+    model.eval()
+    # ResNet-18 applies each adjacent Conv/BatchNorm pair in this order.
+    for parent in model.modules():
+        children = list(parent.named_children())
+        for (conv_name, conv), (bn_name, bn) in zip(children, children[1:]):
+            if isinstance(conv, torch.nn.Conv2d) and isinstance(bn, torch.nn.BatchNorm2d):
+                setattr(parent, conv_name, torch.nn.utils.fuse_conv_bn_eval(conv, bn))
+                setattr(parent, bn_name, torch.nn.Identity())
+    model = model.to(device)
+    return model.half() if device.type == "cuda" else model
 
 
 @torch.no_grad()

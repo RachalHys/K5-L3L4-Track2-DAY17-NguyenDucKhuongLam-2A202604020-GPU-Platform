@@ -1,0 +1,2 @@
+20 eval Conv/BN pairs fused; original model preserved: PASS
+FP32 fusion max absolute output difference: 1.430511474609375e-06

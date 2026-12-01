@@ -1,0 +1,26 @@
+USDT:2026-12-01 22:54:24 4849:4849 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-01 22:54:25 4849:4849 SyncActivityProfilerHandler.cpp:46] profiler_stop
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.00%       0.000us         0.00%       0.000us       0.000us     170.210ms        73.60%     170.210ms       4.863ms            35  
+autograd::engine::evaluate_function: ConvolutionBack...         0.84%       5.914ms        11.74%      83.134ms     118.763us       0.000us         0.00%     112.161ms     160.230us           700  
+                                   ConvolutionBackward0         0.29%       2.080ms        10.32%      73.068ms     104.382us       0.000us         0.00%     110.649ms     158.069us           700  
+                             aten::convolution_backward         4.66%      32.973ms        10.03%      70.988ms     101.411us     110.649ms        47.85%     110.649ms     158.069us           700  
+                                          ProfilerStep*        32.93%     233.129ms        76.39%     540.761ms      15.450ms       0.000us         0.00%      99.816ms       2.852ms            35  
+                                           aten::conv2d         0.14%     969.258us         5.86%      41.477ms      59.253us       0.000us         0.00%      49.004ms      70.006us           700  
+                                      aten::convolution         0.47%       3.348ms         5.72%      40.508ms      57.868us       0.000us         0.00%      49.004ms      70.006us           700  
+                                     aten::_convolution         0.34%       2.396ms         5.25%      37.159ms      53.085us       0.000us         0.00%      49.004ms      70.006us           700  
+                                aten::cudnn_convolution         2.59%      18.337ms         4.91%      34.764ms      49.663us      49.004ms        21.19%      49.004ms      70.006us           700  
+void cudnn::engines_precompiled::convertTensor_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us      48.383ms        20.92%      48.383ms      12.682us          3815  
+                                Optimizer.step#SGD.step         0.00%       0.000us         0.00%       0.000us       0.000us      37.458ms        16.20%      37.458ms       1.070ms            35  
+                                Optimizer.step#SGD.step         1.09%       7.733ms         2.64%      18.671ms     533.470us       0.000us         0.00%      37.065ms       1.059ms            35  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 707.915ms
+Self CUDA time total: 231.256ms
+
+
+per step (median):  waiting for data     3.4 ms  ███████
+                    move+compute        11.7 ms  ███████████████████████
+trace: /home/rachal/projects/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/results/s1/trace_conv_bn_fusion.json  (open in chrome://tracing or https://ui.perfetto.dev)
+note: this profiler loop uses the baseline step (fp32), it shows WHERE time goes, not your fixes.
