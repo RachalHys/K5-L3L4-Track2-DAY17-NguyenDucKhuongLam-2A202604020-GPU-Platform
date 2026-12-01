@@ -1,0 +1,11 @@
+[s1] train · tag=baseline
+  step    0  loss 2.512
+  step  100  loss 3.623
+  step  200  loss 2.260
+  step  300  loss 2.165
+  step  400  loss 2.045
+  step  500  loss 1.995
+  step  600  loss 1.896
+     1224 img/s · epoch 8.2s
+[s1] infer · tag=baseline
+     3819 img/s · p50 2.00 ms · p95 2.16 ms · cold 0.1s · agreement 1.000

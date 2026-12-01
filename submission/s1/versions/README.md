@@ -1,0 +1,9 @@
+# Phiên bản mã nguồn S1
+
+Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được đối chiếu với `config.pipeline_sha` trong JSON; baseline khớp commit chuẩn bị `60ca204`.
+
+| Tag | Tag cha | Thay đổi | SHA-256 (16 ký tự đầu) | Mã nguồn |
+|---|---|---|---|---|
+| [baseline](../../../results/s1/bench_baseline.json) | — | Pipeline gốc; batch 16/16, FP32, chuẩn hóa trên CPU | `39106c29a962b173` | [pipeline.py](baseline/pipeline.py) |
+
+Mã nguồn tại mốc này: `baseline`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
