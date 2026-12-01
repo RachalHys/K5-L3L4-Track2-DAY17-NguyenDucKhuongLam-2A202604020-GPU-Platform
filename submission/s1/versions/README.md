@@ -5,5 +5,6 @@ Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được 
 | Tag | Tag cha | Thay đổi | SHA-256 (16 ký tự đầu) | Mã nguồn |
 |---|---|---|---|---|
 | [baseline](../../../results/s1/bench_baseline.json) | — | Pipeline gốc; batch 16/16, FP32, chuẩn hóa trên CPU | `39106c29a962b173` | [pipeline.py](baseline/pipeline.py) |
+| [amp](../../../results/s1/bench_amp.json) | baseline | AMP FP16 và GradScaler; giữ batch và bố trí bộ nhớ | `8d31f01c73800aef` | [pipeline.py](amp/pipeline.py) |
 
-Mã nguồn tại mốc này: `baseline`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
+Mã nguồn tại mốc này: `amp`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.

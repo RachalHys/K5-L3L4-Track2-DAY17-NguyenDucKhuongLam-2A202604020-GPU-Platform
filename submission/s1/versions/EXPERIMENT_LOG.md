@@ -7,3 +7,9 @@
 ## Baseline
 
 Pipeline gốc: batch train/inference 16, `num_workers=0`, tiền xử lý PIL trên CPU, FP32. Baseline hợp lệ trên CUDA: train 1.224,22 ảnh/s; inference 3.819,14 ảnh/s; p95 2,156 ms; agreement 1,000. Profile baseline: chờ dữ liệu 2,8 ms, truyền + tính 16,8 ms mỗi bước (median).
+
+## Lượt amp — nhận định trước khi sửa
+
+Profile baseline cho thấy truyền + tính chiếm phần lớn thời gian; convolution backward và forward chiếm nhiều thời gian GPU. Thử một yếu tố: AMP FP16 cho train/inference, dùng GradScaler cho train và giữ tham số FP32. Giả thuyết: giảm thời gian convolution; cần kiểm tra overhead autocast ở batch nhỏ, agreement ≥ 0,98 và loss tail ≤ 1,15 lần baseline.
+
+Kết quả amp: train 1294.05 ảnh/s; inference 2794.96 ảnh/s; agreement 1.000; loss tail 1.827325. AMP chưa cải thiện inference ở batch 16; overhead chuyển dtype và kernel nhỏ cần được xem xét, chưa thể kết luận chỉ từ khả năng Tensor Core.
