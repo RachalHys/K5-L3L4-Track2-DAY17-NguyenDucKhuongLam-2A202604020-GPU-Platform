@@ -13,5 +13,6 @@ Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được 
 | [gpu_normalize](../../../results/s1/bench_gpu_normalize.json) | infer_batch64 | Chuẩn hóa trên GPU, truyền ảnh uint8 | `905afcda48a83860` | [pipeline.py](gpu_normalize/pipeline.py) |
 | [model_input](../../../results/s1/bench_model_input.json) | gpu_normalize | Đưa chuẩn hóa vào forward pre-hook | `37d5bbf6e03d8071` | [pipeline.py](model_input/pipeline.py) |
 | [input_forward](../../../results/s1/bench_input_forward.json) | model_input | Thay pre-hook bằng forward của ResNet-18 | `89d4174161779d15` | [pipeline.py](input_forward/pipeline.py) |
+| [pinned_transfer](../../../results/s1/bench_pinned_transfer.json) | input_forward | Bộ nhớ ghim và truyền non_blocking | `f8f821c79180efb6` | [pipeline.py](pinned_transfer/pipeline.py) |
 
-Mã nguồn tại mốc này: `input_forward`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
+Mã nguồn tại mốc này: `pinned_transfer`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.

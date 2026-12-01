@@ -74,12 +74,12 @@ def make_optimizer(model):
 
 def train_loader():
     return torch.utils.data.DataLoader(ParcelImages("train"), batch_size=BATCH_SIZE,
-                                       shuffle=True, num_workers=NUM_WORKERS)
+                                       shuffle=True, num_workers=NUM_WORKERS, pin_memory=True)
 
 
 def infer_loader():
     return torch.utils.data.DataLoader(ParcelImages("test"), batch_size=INFER_BATCH,
-                                       shuffle=False, num_workers=NUM_WORKERS)
+                                       shuffle=False, num_workers=NUM_WORKERS, pin_memory=True)
 
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
@@ -87,7 +87,7 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
     losses = []
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     for step, (x, y) in enumerate(loader):
-        x, y = x.to(device, memory_format=torch.channels_last), y.to(device)
+        x, y = x.to(device, memory_format=torch.channels_last, non_blocking=True), y.to(device, non_blocking=True)
         with torch.autocast(device_type=device.type, dtype=torch.float16,
                             enabled=device.type == "cuda"):
             loss = F.cross_entropy(model(x), y)

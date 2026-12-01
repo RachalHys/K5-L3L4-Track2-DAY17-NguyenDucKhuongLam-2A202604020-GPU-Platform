@@ -1,0 +1,6 @@
+[s1] train · tag=pinned_transfer
+  step    0  loss 2.441
+  step  100  loss 2.374
+     4128 img/s · epoch 2.4s
+[s1] infer · tag=pinned_transfer
+     8721 img/s · p50 2.55 ms · p95 2.66 ms · cold 0.1s · agreement 1.000

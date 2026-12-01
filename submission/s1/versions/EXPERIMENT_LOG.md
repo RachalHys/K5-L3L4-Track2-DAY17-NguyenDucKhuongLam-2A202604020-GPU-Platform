@@ -55,3 +55,9 @@ Kết quả model_input: train 3331.88, inference 8406.33 ảnh/s; agreement 1.0
 Giữ normalization tại ranh giới model để tương thích profiler, nhưng thay pre-hook bằng override forward của ResNet-18. Đây là một thay đổi cách tích hợp preprocessing; giữ toàn bộ cấu hình đo. Kiểm tra kiến trúc/state_dict và giá trị khởi tạo trùng ResNet-18 gốc trước khi đo để tránh làm thay đổi model tham chiếu.
 
 Kết quả input_forward: train 3431.57, inference 11186.77 ảnh/s; agreement 1.000. State_dict và weights khởi tạo trùng ResNet-18 gốc.
+
+## Lượt pinned_transfer — nhận định trước khi sửa
+
+Sau khi chuyển normalize sang GPU, input uint8 được chuyển CPU→GPU mỗi batch. Thử riêng chiến lược transfer: pin_memory ở loader và non_blocking cho train transfer; các batch, precision, preprocessing và layout giữ nguyên. Pinning với num_workers=0 cũng có overhead CPU, nên chỉ giữ nếu kết quả end-to-end có lợi.
+
+Kết quả pinned_transfer: train 4128.38, inference 8721.28 ảnh/s; agreement 1.000. Pinning giúp train nhưng làm giảm inference trong lượt đo này.
