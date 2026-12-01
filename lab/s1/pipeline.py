@@ -79,7 +79,7 @@ def train_loader():
 
 def infer_loader():
     return torch.utils.data.DataLoader(ParcelImages("test"), batch_size=INFER_BATCH,
-                                       shuffle=False, num_workers=NUM_WORKERS, pin_memory=True)
+                                       shuffle=False, num_workers=NUM_WORKERS)
 
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:

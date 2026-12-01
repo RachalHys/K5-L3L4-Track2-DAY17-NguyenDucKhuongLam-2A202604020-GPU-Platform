@@ -61,3 +61,9 @@ Kết quả input_forward: train 3431.57, inference 11186.77 ảnh/s; agreement 
 Sau khi chuyển normalize sang GPU, input uint8 được chuyển CPU→GPU mỗi batch. Thử riêng chiến lược transfer: pin_memory ở loader và non_blocking cho train transfer; các batch, precision, preprocessing và layout giữ nguyên. Pinning với num_workers=0 cũng có overhead CPU, nên chỉ giữ nếu kết quả end-to-end có lợi.
 
 Kết quả pinned_transfer: train 4128.38, inference 8721.28 ảnh/s; agreement 1.000. Pinning giúp train nhưng làm giảm inference trong lượt đo này.
+
+## Lượt train_pinned — nhận định trước khi sửa
+
+Tách tác động pinning theo đường chạy: chỉ tắt pin_memory ở infer_loader, giữ pinning/non_blocking của train và toàn bộ cấu hình còn lại. Mục tiêu là giữ lợi ích train và tránh overhead pinning trên inference; kiểm tra cả throughput, p95 và cold start trước khi chọn export.
+
+Kết quả train_pinned: train 4100.43, inference 12073.91 ảnh/s; p95 2.359 ms; cold start 0.099208 s; loss tail 1.654476; agreement 1.000. Chọn làm source cuối và export vì inference cao nhất trong các lượt đã đo, train đạt 3,35 lần baseline và profiler vẫn dùng được.

@@ -1,0 +1,7 @@
+{
+  "tag": "train_pinned",
+  "data_wait_ms": 3.676243999507278,
+  "compute_ms": 15.260223000041151,
+  "time": 1796140103.509455,
+  "device": "cuda"
+}

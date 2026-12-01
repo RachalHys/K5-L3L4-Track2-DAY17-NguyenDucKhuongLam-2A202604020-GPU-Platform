@@ -1,0 +1,11 @@
+{
+  "source": "bench_train_pinned.json",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "valid": true,
+  "X_gpu_img_s": 12073.911001585508,
+  "batch": 64,
+  "p50_ms": 1.9856310000250232,
+  "p95_ms": 2.3590151499774947,
+  "T_cold_s": 0.09920839100050216,
+  "time": 1796140130.6013594
+}
