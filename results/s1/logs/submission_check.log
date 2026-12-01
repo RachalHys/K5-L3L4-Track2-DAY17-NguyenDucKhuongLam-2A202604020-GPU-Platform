@@ -1,0 +1,18 @@
+PASS: all 70 original evidence/source snapshots unchanged
+PASS checkpoint: baseline e5078dd
+PASS checkpoint: amp f98f459
+PASS checkpoint: channels_last 7a09c68
+PASS checkpoint: infer_half 293cbdc
+PASS checkpoint: train_batch64 ebc1ea7
+PASS checkpoint: infer_batch64 c5081cc
+PASS checkpoint: gpu_normalize e0cb6db
+PASS checkpoint: model_input f1bc2cb
+PASS checkpoint: input_forward edcc720
+PASS checkpoint: pinned_transfer 007d37e
+PASS checkpoint: train_pinned ae41b3a
+PASS checkpoint: conv_bn_fusion bac8d04
+PASS: final source and export match selected conv_bn_fusion run
+PASS: all 15 FROZEN hashes
+PASS: no datasets, model checkpoints, large profiler traces or oversized files in commits
+PASS: 83 local Markdown links
+S1 public scripted validation retained in validation_final.log; no benchmarks rerun

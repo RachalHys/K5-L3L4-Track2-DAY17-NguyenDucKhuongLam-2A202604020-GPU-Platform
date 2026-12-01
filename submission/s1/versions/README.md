@@ -1,20 +1,22 @@
 # Phiên bản mã nguồn S1
 
-Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được đối chiếu với `config.pipeline_sha` trong JSON; baseline khớp commit chuẩn bị `60ca204`.
+Mỗi thư mục giữ bản `pipeline.py` đã dùng cho tag đo tương ứng. 16 ký tự đầu của mã SHA-256 được đối chiếu với `config.pipeline_sha` trong JSON. Cột tag cha cho biết cấu hình trước mỗi thay đổi; baseline khớp mã nguồn tại commit chuẩn bị `60ca204`. Mỗi dòng dẫn đến bản mã nguồn và commit lưu kết quả tương ứng.
 
-| Tag | Tag cha | Thay đổi | SHA-256 (16 ký tự đầu) | Mã nguồn |
+| Tag | Tag cha | Thay đổi | SHA-256 (16 ký tự đầu) | Mã nguồn và commit |
 |---|---|---|---|---|
-| [baseline](../../../results/s1/bench_baseline.json) | — | Pipeline gốc; batch 16/16, FP32, chuẩn hóa trên CPU | `39106c29a962b173` | [pipeline.py](baseline/pipeline.py) |
-| [amp](../../../results/s1/bench_amp.json) | baseline | AMP FP16 và GradScaler; giữ batch và bố trí bộ nhớ | `8d31f01c73800aef` | [pipeline.py](amp/pipeline.py) |
-| [channels_last](../../../results/s1/bench_channels_last.json) | amp | Bố trí model và ảnh đầu vào theo channels_last | `6ae924a50b8209ae` | [pipeline.py](channels_last/pipeline.py) |
-| [infer_half](../../../results/s1/bench_infer_half.json) | channels_last | Chuyển trọng số suy luận sang FP16 một lần | `f3dcc351571d6dc7` | [pipeline.py](infer_half/pipeline.py) |
-| [train_batch64](../../../results/s1/bench_train_batch64.json) | infer_half | Batch train 16 → 64 | `eaa31f4ebdc5f6d4` | [pipeline.py](train_batch64/pipeline.py) |
-| [infer_batch64](../../../results/s1/bench_infer_batch64.json) | train_batch64 | Batch inference 16 → 64 | `b6bf15e07c049aac` | [pipeline.py](infer_batch64/pipeline.py) |
-| [gpu_normalize](../../../results/s1/bench_gpu_normalize.json) | infer_batch64 | Chuẩn hóa trên GPU, truyền ảnh uint8 | `905afcda48a83860` | [pipeline.py](gpu_normalize/pipeline.py) |
-| [model_input](../../../results/s1/bench_model_input.json) | gpu_normalize | Đưa chuẩn hóa vào forward pre-hook | `37d5bbf6e03d8071` | [pipeline.py](model_input/pipeline.py) |
-| [input_forward](../../../results/s1/bench_input_forward.json) | model_input | Thay pre-hook bằng forward của ResNet-18 | `89d4174161779d15` | [pipeline.py](input_forward/pipeline.py) |
-| [pinned_transfer](../../../results/s1/bench_pinned_transfer.json) | input_forward | Bộ nhớ ghim và truyền non_blocking | `f8f821c79180efb6` | [pipeline.py](pinned_transfer/pipeline.py) |
-| [train_pinned](../../../results/s1/bench_train_pinned.json) | pinned_transfer | Tắt riêng pin_memory suy luận, giữ cho train | `18c6bd08ed278c4c` | [pipeline.py](train_pinned/pipeline.py) |
-| [conv_bn_fusion](../../../results/s1/bench_conv_bn_fusion.json) | train_pinned | Gộp Conv+BatchNorm ở eval trước FP16 | `5e98a3a1f03d2406` | [pipeline.py](conv_bn_fusion/pipeline.py) |
+| [baseline](../../../results/s1/bench_baseline.json) | — | Pipeline gốc; batch 16/16, FP32, chuẩn hóa trên CPU | `39106c29a962b173` | [pipeline.py](baseline/pipeline.py) · [e5078dd](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/e5078dd6872b693ada021a300a5fc9903324ab3d) |
+| [amp](../../../results/s1/bench_amp.json) | baseline | AMP FP16 và GradScaler; giữ batch và bố trí bộ nhớ | `8d31f01c73800aef` | [pipeline.py](amp/pipeline.py) · [f98f459](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/f98f45900d06bc4710fc69d27d0d7598c1a6c827) |
+| [channels_last](../../../results/s1/bench_channels_last.json) | amp | Bố trí model và ảnh đầu vào theo channels_last | `6ae924a50b8209ae` | [pipeline.py](channels_last/pipeline.py) · [7a09c68](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/7a09c6894cc3c17bcff20a6e50b0263c424eb725) |
+| [infer_half](../../../results/s1/bench_infer_half.json) | channels_last | Chuyển trọng số suy luận sang FP16 một lần | `f3dcc351571d6dc7` | [pipeline.py](infer_half/pipeline.py) · [293cbdc](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/293cbdc9dfe20ceb899dd0bab647e2cf4c01dadb) |
+| [train_batch64](../../../results/s1/bench_train_batch64.json) | infer_half | Batch train 16 → 64 | `eaa31f4ebdc5f6d4` | [pipeline.py](train_batch64/pipeline.py) · [ebc1ea7](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/ebc1ea73c872edbd7f7b534c01f0b3e26d863c61) |
+| [infer_batch64](../../../results/s1/bench_infer_batch64.json) | train_batch64 | Batch inference 16 → 64 | `b6bf15e07c049aac` | [pipeline.py](infer_batch64/pipeline.py) · [c5081cc](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/c5081cc6f3ad2eaf4a25ace9e02925f2e0038c71) |
+| [gpu_normalize](../../../results/s1/bench_gpu_normalize.json) | infer_batch64 | Chuẩn hóa trên GPU, truyền ảnh uint8 | `905afcda48a83860` | [pipeline.py](gpu_normalize/pipeline.py) · [e0cb6db](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/e0cb6dbf1c44e27009023ef7a113281ff176e12f) |
+| [model_input](../../../results/s1/bench_model_input.json) | gpu_normalize | Đưa chuẩn hóa vào forward pre-hook | `37d5bbf6e03d8071` | [pipeline.py](model_input/pipeline.py) · [f1bc2cb](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/f1bc2cb867613b1d97e2195e1103ea5f36be3f1d) |
+| [input_forward](../../../results/s1/bench_input_forward.json) | model_input | Thay pre-hook bằng forward của ResNet-18 | `89d4174161779d15` | [pipeline.py](input_forward/pipeline.py) · [edcc720](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/edcc7205ba606500144dab47bafc650c3b89b1fa) |
+| [pinned_transfer](../../../results/s1/bench_pinned_transfer.json) | input_forward | Bộ nhớ ghim và truyền non_blocking | `f8f821c79180efb6` | [pipeline.py](pinned_transfer/pipeline.py) · [007d37e](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/007d37ef2ad65e51ca285aa1646792db0b3bd8c8) |
+| [train_pinned](../../../results/s1/bench_train_pinned.json) | pinned_transfer | Tắt riêng pin_memory suy luận, giữ cho train | `18c6bd08ed278c4c` | [pipeline.py](train_pinned/pipeline.py) · [ae41b3a](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/ae41b3ae03a3f504155e72e25706c224da1fa486) |
+| [conv_bn_fusion](../../../results/s1/bench_conv_bn_fusion.json) | train_pinned | Gộp Conv+BatchNorm ở eval trước FP16 | `5e98a3a1f03d2406` | [pipeline.py](conv_bn_fusion/pipeline.py) · [bac8d04](https://github.com/RachalHys/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/commit/bac8d04772b5501e71ac0995d0782b8b55b02245) |
 
-Mã nguồn tại mốc này: `conv_bn_fusion`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
+Mã nguồn hiện tại và kết quả xuất thuộc tag `conv_bn_fusion`. Để tái lập tag khác, dùng phiên bản tương ứng tại `lab/s1/pipeline.py` và đo với tag mới; sau đó khôi phục mã nguồn được chọn. Không chỉnh JSON hoặc ghi đè các tag đã lưu.
+
+[Nhật ký thí nghiệm](EXPERIMENT_LOG.md) giữ nhận định trước mỗi thay đổi và kết quả ghi nhận theo thứ tự thực hiện. [OPTIMISE.md](../OPTIMISE.md) là bản tổng hợp phân tích.

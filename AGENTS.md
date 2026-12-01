@@ -34,5 +34,22 @@
   and actual evidence. Keep the AI tool/purpose disclosure to one short sentence;
   omit conversational history, per-task AI attribution and approval narratives.
   Mark missing results accurately and never invent measurements or provenance.
+- Use Vietnamese for explanations while retaining API names and experiment tags.
+  Keep the individual report focused on results and decisions; put per-run
+  analysis and timing definitions in OPTIMISE, and setup commands in STACK.
+  Preserve the original experiment journal and raw logs during editorial work.
 - The confirmed student name is Nguyễn Đức Khương Lam; use the existing
   `2A202604020_NguyenDucKhuongLam.md` report filename.
+
+- S1 may transport PIL-resized uint8 images. Keep normalization in the model
+  forward path: the frozen profiler calls the model directly, bypassing the
+  student's train/infer step helpers. Preserve ResNet-18 training state_dict
+  compatibility; eval fusion belongs after checkpoint loading in
+  prepare_for_inference.
+- Preserve per-tag pipeline snapshots under `submission/s1/versions/` and verify
+  their SHA-256 prefixes against `config.pipeline_sha` before interpreting runs.
+  Do not overwrite recorded benchmark tags when repeating a measurement.
+
+- Profiler stdout logs contain intentional alignment whitespace. Preserve raw
+  `results/s1/logs/*.log` bytes; exclude these logs from whitespace-only checks
+  instead of trimming measured output when preparing commits.

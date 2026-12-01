@@ -1,5 +1,5 @@
 # Báo cáo cá nhân · Lab 17
 
-[Báo cáo của Nguyễn Đức Khương Lam — 2A202604020](2A202604020_NguyenDucKhuongLam.md) tổng hợp phương pháp, kết quả và liên kết bằng chứng theo cấu trúc trong [SUBMISSION.md](../../SUBMISSION.md).
+[Báo cáo của Nguyễn Đức Khương Lam — 2A202604020](2A202604020_NguyenDucKhuongLam.md) tổng hợp quá trình thực hiện, kết quả và bằng chứng theo [cấu trúc nộp bài](../../SUBMISSION.md).
 
-Phân tích S1/S2 và thiết kế S3 được lưu tại `submission/`; kết quả chạy được lưu tại `results/`. Báo cáo cập nhật theo tiến độ thực hành và sử dụng số liệu từ các bằng chứng tương ứng.
+Cấu hình môi trường nằm trong [STACK.md](../../submission/s1/STACK.md); phân tích các lượt tối ưu nằm trong [OPTIMISE.md](../../submission/s1/OPTIMISE.md). Kết quả gốc lưu tại `results/` và được dẫn từ các tài liệu tương ứng.

@@ -1,8 +1,8 @@
 # S1 — Stack môi trường GPU local
 
-## 1. Môi trường và bằng chứng
+## 1. Môi trường thực hành
 
-S1 sử dụng GPU NVIDIA RTX 5060 Ti 16 GB trên Linux WSL2. Bằng chứng môi trường được tạo lúc 21:30:43 ngày 01/12/2026, GMT+7, trong [env.json](../../results/env.json). MSSV **2A202604020** được lưu tại [student.txt](../student.txt).
+CP1 kiểm tra môi trường cho S1 và S2 trên cùng máy Linux WSL2. S1 dùng GPU NVIDIA RTX 5060 Ti 16 GB; MSSV **2A202604020** được lưu tại [student.txt](../student.txt). Cấu hình dưới đây đối chiếu với [env.json](../../results/env.json), tạo lúc 21:30:43 ngày 01/12/2026, GMT+7.
 
 | Thành phần | Giá trị | Nguồn |
 |---|---|---|
@@ -19,7 +19,7 @@ S1 sử dụng GPU NVIDIA RTX 5060 Ti 16 GB trên Linux WSL2. Bằng chứng mô
 | Quản lý môi trường | uv 0.11.33; `.venv` | Phiên bản uv và môi trường cài đặt |
 | PyTorch nhận GPU | `cuda_available: true` | `env.json` |
 
-## 2. Stack phần cứng–phần mềm
+## 2. Các tầng phần cứng–phần mềm
 
 ```mermaid
 flowchart BT
@@ -34,29 +34,37 @@ flowchart BT
     CUDA --> CUDNN --> TORCH
 ```
 
-Driver cung cấp quyền truy cập GPU cho CUDA; PyTorch sử dụng CUDA và cuDNN để thực thi tensor và các phép toán của mạng. torchvision cung cấp ResNet-18 cho pipeline của lab. Giá trị `torch.version.cuda` mô tả bản CUDA dùng để build PyTorch; phiên bản CUDA Toolkit cài riêng được kiểm tra bằng `nvcc --version` nếu cần.
+Driver cho phép CUDA truy cập GPU. PyTorch dùng CUDA và cuDNN để tính toán, còn torchvision cung cấp ResNet-18 cho pipeline. `torch.version.cuda` cho biết phiên bản CUDA dùng để build PyTorch; nếu có CUDA Toolkit cài riêng, phiên bản của bộ công cụ được kiểm tra bằng `nvcc --version`.
 
-## 3. Tương thích driver và CUDA runtime
+## 3. Khi CUDA của wheel vượt khả năng driver
 
 Nếu wheel PyTorch yêu cầu CUDA vượt khả năng tương thích của driver, việc khởi tạo hoặc sử dụng GPU có thể thất bại với `cudaErrorInsufficientDriver` (35), thường được diễn đạt là `CUDA driver version is insufficient for CUDA runtime version`. Lỗi nằm ở quan hệ driver–runtime; PyTorch nhận và báo lỗi từ tầng này. [CUDA Runtime API](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html).
 
-Cần đối chiếu phiên bản driver, CUDA của wheel và điều kiện tương thích do NVIDIA công bố. Runtime mới hơn không luôn đồng nghĩa phải nâng driver: minor-version compatibility cho phép một số tổ hợp trong cùng họ CUDA chạy với giới hạn tính năng. Cách xử lý là chọn wheel tương thích hoặc cập nhật driver khi cần. [CUDA Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html).
+Cách xử lý là đối chiếu driver với CUDA của wheel, rồi chọn wheel phù hợp hoặc cập nhật driver. Cần xét cả cơ chế tương thích phiên bản phụ (minor-version compatibility): một số runtime mới hơn trong cùng họ CUDA vẫn chạy được, với giới hạn tính năng do NVIDIA quy định. [CUDA Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html).
 
-Trên máy hiện tại, driver 610.88 và PyTorch CUDA 13.0 đã nhận GPU. Kiểm tra này xác nhận môi trường có thể sử dụng CUDA; throughput, latency và cold start sẽ được xác định bằng benchmark S1.
+Trên máy thực hành, driver 610.88 và PyTorch CUDA 13.0 đã nhận GPU. Tốc độ suy luận, độ trễ và cold start được đo riêng trong S1 và lưu tại [s1.json](../../results/s1.json).
 
-## 4. Image chỉ build cho sm_90 trên RTX 5060 Ti
+## 4. Image chỉ có mã GPU sm_90 trên RTX 5060 Ti
 
-RTX 5060 Ti có capability 12.0 (`sm_120`). Nếu image chỉ chứa cubin `sm_90`, không kèm PTX hoặc cubin tương thích, kernel không chạy được trên GPU này vì cubin không tương thích qua major capability 9 sang 12. [Blackwell Compatibility Guide](https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html).
+RTX 5060 Ti có capability 12.0 (`sm_120`). Nếu image chỉ chứa cubin `sm_90`, không kèm PTX hoặc cubin tương thích, kernel không chạy được trên GPU này vì cubin không tương thích khi đổi phiên bản chính của compute capability từ 9 sang 12. [Blackwell Compatibility Guide](https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html).
 
 Lỗi có thể xuất hiện khi gọi kernel với `cudaErrorNoKernelImageForDevice` (209), thường có thông báo `no kernel image is available for execution on the device`. [CUDA Runtime API](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html).
 
-Nếu image còn chứa PTX thông thường như `compute_90`, driver có thể JIT sang mã phù hợp khi đáp ứng điều kiện tương thích. PTX chuyên biệt như `compute_90a` không có bảo đảm này. Vì vậy, cần kiểm tra mã GPU thực sự đi kèm image, gồm cả thư viện và extension. [Blackwell Compatibility Guide](https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html).
+Nếu image kèm PTX thông thường như `compute_90`, driver có thể biên dịch tại thời điểm chạy (JIT) sang mã phù hợp khi đáp ứng điều kiện tương thích. PTX chuyên biệt như `compute_90a` không có bảo đảm này. Vì vậy, cần kiểm tra cả mã GPU trong các thư viện và extension đi kèm image. [Blackwell Compatibility Guide](https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html).
 
 Bản PyTorch đang dùng có `sm_120` trong danh sách kiến trúc hỗ trợ, phù hợp với capability của máy.
 
-## 5. Kiểm tra và tái lập
+## 5. Cài đặt và kiểm tra môi trường
 
-Các lệnh sau chạy tại root repo, đọc cấu hình hiện tại và không ghi đè bằng chứng đã lưu:
+Môi trường local dùng Python 3.12 và uv. Các lệnh cài đặt đã sử dụng tại root repo:
+
+```bash
+uv venv --python /usr/bin/python3 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+uv pip install --python .venv/bin/python torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+```
+
+Để đọc cấu hình hiện tại mà không ghi đè bằng chứng đã lưu:
 
 ```bash
 source .venv/bin/activate
@@ -80,4 +88,8 @@ if torch.cuda.is_available():
 PY
 ```
 
-Lệnh cài đặt môi trường được lưu trong [AGENTS.md](../../AGENTS.md). [local.json](../../results/local.json) ghi nhận Python, spawn và IO cục bộ đều đạt; harness gợi ý 8 worker cho bước chuẩn bị S2.
+[local.json](../../results/local.json) ghi nhận Python, spawn và IO cục bộ đều đạt. Công cụ kiểm tra gợi ý 8 worker cho S2; số worker thực tế sẽ được chọn trước khi lập dự đoán và đo matrix.
+
+## 6. Bằng chứng thực thi S1
+
+[Baseline](../../results/s1/bench_baseline.json) và [cấu hình được chọn](../../results/s1/bench_conv_bn_fusion.json) đều chạy trên CUDA, khớp 100% với tham chiếu FP32 dùng cùng trọng số. [Profile cấu hình cuối](../../results/s1/profile_conv_bn_fusion_summary.json) xác nhận bộ đo chuẩn xử lý được ảnh uint8 và chuẩn hóa trong model. Kết quả tối ưu được phân tích trong [OPTIMISE.md](OPTIMISE.md).

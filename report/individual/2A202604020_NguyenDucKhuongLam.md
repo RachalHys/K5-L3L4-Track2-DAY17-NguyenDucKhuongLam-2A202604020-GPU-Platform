@@ -14,74 +14,88 @@
 
 ## 2. Tóm tắt cách làm
 
-Bài lab triển khai theo ba phần: đo và tối ưu pipeline ResNet-18 trên GPU; khảo sát các cách chạy song song và autoscale worker; thiết kế ứng dụng AI cho tải tăng 100 lần. Throughput và cold start từ S1 là đầu vào cho các phần tiếp theo.
+Sau khi chuẩn bị môi trường và dữ liệu ở CP1, S1 được thực hiện trên RTX 5060 Ti bằng công cụ đo chuẩn của lab. Pipeline gốc được đo làm mốc (baseline), sau đó phân tích thời gian bằng profiler và thử lần lượt 11 thay đổi. Các thử nghiệm tập trung vào kiểu số FP32/FP16, cách bố trí bộ nhớ, kích thước batch, chuẩn hóa ảnh và truyền dữ liệu CPU–GPU.
 
-Hiện đã hoàn tất chuẩn bị môi trường và dữ liệu. S1 sử dụng GPU local; S2 chạy CPU trên cùng máy. Baseline, profile và các thí nghiệm S1/S2 chưa được thực hiện. Thiết kế S3 sẽ được xây dựng sau khi có số liệu thực nghiệm.
+Cấu hình được chọn là **conv_bn_fusion**, đạt tốc độ suy luận **3,26 lần** và huấn luyện **3,04 lần** baseline. S2 và S3 chưa thực hiện; số liệu S1 đã được xuất để sử dụng cho các phần tiếp theo.
 
 ## 3. Kết quả và bằng chứng
 
-### Chuẩn bị môi trường
+### CP1 — Chuẩn bị môi trường
+
+Môi trường Python được tách trong `.venv` và quản lý bằng uv. S1 dùng GPU local; S2 sử dụng CPU trên cùng máy và giữ chung MSSV trong [student.txt](../../submission/student.txt).
 
 | Hạng mục | Kết quả | Bằng chứng |
 |---|---|---|
 | GPU | RTX 5060 Ti, VRAM 16.311 MiB, compute capability 12.0 | [env.json](../../results/env.json) |
-| Driver / framework | Driver 610.88; PyTorch 2.14.1+cu130; CUDA build 13.0 | [env.json](../../results/env.json) |
-| Python / spawn / IO cục bộ | Các kiểm tra đều đạt | [local.json](../../results/local.json) |
-| Số worker gợi ý | 8; số worker cho matrix chưa được chọn | [local.json](../../results/local.json) |
-| Định danh học viên | MSSV thống nhất trước khi đo | [student.txt](../../submission/student.txt) |
+| Phần mềm GPU | Driver 610.88; PyTorch 2.14.1+cu130; CUDA build 13.0 | [env.json](../../results/env.json) |
+| Môi trường S2 | Python 3.12.3; kiểm tra spawn và IO cục bộ đều đạt | [local.json](../../results/local.json) |
+| Dữ liệu | 10.000 ảnh train, 2.000 ảnh test; cân bằng theo 10 lớp | [Script chuẩn bị dữ liệu](../../lab/s1/prepare_data.py) |
 
-Dữ liệu `data/cifar10k.npz` gồm 10.000 ảnh train và 2.000 ảnh test, cân bằng theo 10 lớp. File được tạo bằng script chuẩn của lab và lưu local theo quy định không nộp dữ liệu lớn. Cấu hình và lệnh cài đặt được lưu tại [AGENTS.md](../../AGENTS.md).
+Tập dữ liệu được lưu tại `data/cifar10k.npz` trên máy thực hành. Thư mục `data/` được Git bỏ qua theo quy định nộp bài. Phiên bản phần mềm và lệnh cài đặt nằm trong [STACK.md](../../submission/s1/STACK.md).
 
-### S1 — Một GPU
+### S1 — Đo và tối ưu trên một GPU
 
-S1 thực hiện trên GPU local; chưa sử dụng fixture.
+S1 thực hiện trên GPU local; chưa sử dụng fixture. Bảng dưới đối chiếu baseline với cấu hình cuối, lấy số trực tiếp từ các JSON gốc và làm tròn khi trình bày.
 
-[STACK.md](../../submission/s1/STACK.md) trình bày stack phần cứng–phần mềm và hai tình huống tương thích CUDA. Môi trường đã sẵn sàng cho baseline và profile; chưa có số đo throughput, p95 latency hoặc cold start.
+| Chỉ số | Baseline | conv_bn_fusion |
+|---|---:|---:|
+| Huấn luyện (ảnh/s) | 1.224,22 | 3.715,81 |
+| Suy luận (ảnh/s) | 3.819,14 | 12.449,54 |
+| Loss trung bình ở 20% bước cuối | 1,882780 | 1,654476 |
+| p95 suy luận (ms/batch) | 2,156 | 1,700 |
+| Cold start theo bộ đo (s) | 0,090319 | 0,099377 |
+| Độ khớp với FP32 cùng trọng số | 100% | 100% |
 
-Bằng chứng tiếp theo: `results/s1/bench_baseline.json`, ít nhất ba lượt tối ưu hợp lệ, profile summary, `results/s1.json` và `submission/s1/OPTIMISE.md`.
+Độ khớp 100% không phải độ chính xác phân loại. p95 đo thời gian `infer_step`, chưa bao gồm toàn bộ thời gian xử lý một request; cold start cũng giới hạn theo phạm vi bộ đo. Cách đọc các chỉ số được giải thích trong [OPTIMISE.md](../../submission/s1/OPTIMISE.md).
+
+Các bằng chứng chính:
+
+- [Baseline](../../results/s1/bench_baseline.json), [cấu hình cuối](../../results/s1/bench_conv_bn_fusion.json) và [s1.json](../../results/s1.json): kết quả đo và đầu vào cho S2/S3.
+- [OPTIMISE.md](../../submission/s1/OPTIMISE.md): nhận định, thay đổi, kết quả từng lượt và lý do chọn cấu hình.
+- [Phiên bản mã nguồn](../../submission/s1/versions/README.md) và [log kiểm tra](../../results/s1/logs/validation_final.log): đối chiếu mã với kết quả đo, độ khớp, loss và thời gian.
 
 ### S2 — Cụm worker
 
-Kiểm tra môi trường S2 đã đạt. Matrix, scaling, shard và hai policy autoscale chưa được chạy. Dự đoán cần được lưu và commit trước matrix; giá trị 8 worker trong kiểm tra môi trường chỉ là gợi ý của harness.
+Môi trường S2 đã kiểm tra đạt. Dự đoán, matrix, đường scaling, chia dữ liệu và autoscale chưa thực hiện. Công cụ kiểm tra gợi ý 8 worker; số worker cho matrix sẽ được chọn khi lập dự đoán trước phép đo.
 
-Bằng chứng tiếp theo: `submission/s2/predictions.yaml`, các kết quả trong `results/s2/`, `results/s2.json` và `submission/s2/FINDINGS.md`.
+### S3 — Thiết kế ứng dụng
 
-### S3 — Thiết kế scale ứng dụng
-
-Chưa thực hiện thiết kế S3. Phần này sẽ sử dụng số liệu S1/S2 để xác định nút thắt, sizing, tín hiệu scale, chi phí và phương án xử lý hỏng hóc theo [tám yêu cầu thiết kế](../../docs/s3-design.md).
-
-Bằng chứng tiếp theo: `submission/s3/design.yaml`, `DESIGN.*` và 2–4 file manifest.
+Thiết kế S3 chưa thực hiện. Phần này sẽ dùng số liệu S1/S2 để xác định nút thắt, tính số replica, chi phí và cách xử lý hỏng hóc theo [hướng dẫn S3](../../docs/s3-design.md).
 
 ## 4. Quyết định kỹ thuật
 
-S1 và S2 sử dụng cùng máy local để giữ thống nhất source, môi trường và định danh học viên. Môi trường Python được tách trong `.venv` và quản lý bằng uv; PyTorch dùng bản CUDA 13.0 có hỗ trợ `sm_120`, tương ứng với RTX 5060 Ti.
+Tăng batch lên 64 giúp giảm số lần gọi model và số bước cập nhật tham số. Ảnh được giữ ở dạng uint8 khi truyền sang GPU, rồi chuẩn hóa theo batch trong `forward`. Cách tổ chức này giữ nguyên phép resize PIL và bảo đảm cả benchmark lẫn profiler dùng cùng một đường xử lý đầu vào.
 
-Các quyết định về batch size, precision, số worker và policy scale sẽ được đánh giá sau baseline và profile. Mỗi lượt tối ưu cần thay một yếu tố và giữ code tương ứng với tag đo.
+Cấu hình cuối kết hợp AMP FP16, bộ nhớ channels-last và truyền bất đồng bộ với bộ nhớ ghim cho train. Khi suy luận, pinning được tắt theo kết quả đo; Conv và BatchNorm được gộp bằng API PyTorch chuẩn trước khi chuyển model sang FP16. Các thay đổi chỉ nằm trong pipeline được phép chỉnh sửa.
+
+Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi huấn luyện vẫn nhanh hơn baseline 3,04 lần. Phân tích tác động riêng và các đánh đổi nằm trong OPTIMISE.
 
 ## 5. Khó khăn và cách xử lý
 
-Nguồn CIFAR-10 chính thức tải chậm khi dùng một kết nối. Archive được tải theo các đoạn song song từ cùng máy chủ, sau đó kiểm tra MD5 `c58f30108f718f92721af3b95e74349a` trước khi chạy lại lệnh chuẩn `s1 data`. Tập dữ liệu đầu ra đã được kiểm tra số ảnh, định dạng và cân bằng nhãn.
+Ở CP1, nguồn CIFAR-10 tải chậm qua một kết nối. Tệp nén được tải từng đoạn từ cùng máy chủ, kiểm tra MD5 rồi xử lý bằng script chuẩn của lab.
 
-Sau setup, dữ liệu gốc dư và các file tạm đã được dọn. Môi trường Python, tập dữ liệu sử dụng cho lab và bằng chứng kiểm tra được giữ lại.
+Ở S1, AMP tại batch 16 chưa cải thiện suy luận. Pinning cũng cho kết quả khác nhau giữa train và inference. Các phép thử được giữ lại để giải thích vì sao một kỹ thuật phổ biến chỉ có lợi trong điều kiện phù hợp, thay vì áp dụng đồng loạt.
 
 ## 6. Tự đánh giá
 
 | Checkpoint | Trạng thái |
 |---|---|
-| CP1 — Môi trường và MSSV | Hoàn tất kiểm tra môi trường, chuẩn bị dữ liệu và định danh |
-| CP2 — GPU | Đã có STACK; chưa đo baseline, profile và các lượt tối ưu |
-| CP3 — Song song | Chưa có dự đoán, matrix và đường scaling |
-| CP4 — Shard và autoscale | Chưa thực hiện |
+| CP1 — Môi trường và MSSV | Hoàn tất môi trường, dữ liệu và định danh |
+| CP2 — GPU | Hoàn thành baseline, profile, 11 lượt thử, phân tích và xuất kết quả |
+| CP3 — Song song | Chưa thực hiện |
+| CP4 — Chia dữ liệu và autoscale | Chưa thực hiện |
 | CP5 — Thiết kế và tự kiểm | Chưa thực hiện |
 
-Bằng chứng hiện tại xác nhận môi trường sẵn sàng chạy lab; chưa đủ để đánh giá hiệu năng hoặc điểm S1/S2/S3. Điểm script cần được đối chiếu cùng nội dung phân tích và vấn đáp.
+Kiểm tra riêng phần script S1 đạt **25/25 điểm ước tính công khai**. Cả 12 lượt hợp lệ trên GPU, đạt yêu cầu về độ khớp, loss và tính nhất quán thời gian; 15 file FROZEN nguyên vẹn. Ngưỡng GPU chưa hiệu chuẩn và phần TA/vấn đáp chưa được chấm. Mỗi cấu hình được đo một lượt, nên chênh lệch nhỏ chưa đủ để kết luận về độ ổn định.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ đọc hiểu yêu cầu lab, thiết lập môi trường uv/PyTorch cho RTX 5060 Ti, kiểm tra CUDA và spawn/IO, đồng thời gợi ý nội dung và cách trình bày báo cáo, STACK.md.
+Mốc chuẩn bị được lưu ở commit `60ca204`; mỗi lượt S1 có commit ghép đúng mã nguồn và kết quả đo. Bảng phiên bản liên kết các mốc để đối chiếu.
+
+Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường GPU, đọc profile, tối ưu và kiểm tra pipeline S1, đồng thời gợi ý nội dung và cách trình bày báo cáo, STACK.md.
 
 ## 7. Tài liệu tham khảo
 
-- [CHECKPOINTS.md](../../CHECKPOINTS.md), [RUBRIC.md](../../RUBRIC.md) và [SUBMISSION.md](../../SUBMISSION.md): tiêu chí thực hiện, đánh giá và nộp bài.
-- [docs/setup.md](../../docs/setup.md) và [docs/s1-gpu.md](../../docs/s1-gpu.md): chuẩn bị môi trường và quy trình đo S1.
-- [PyTorch — Previous Versions](https://pytorch.org/get-started/previous-versions/): lựa chọn phiên bản PyTorch, torchvision và CUDA.
-- [STACK.md](../../submission/s1/STACK.md): cấu hình thực tế và tài liệu NVIDIA về tương thích driver, cubin và PTX.
-- [prepare_data.py](../../lab/s1/prepare_data.py): chuẩn bị CIFAR-10 qua torchvision.
+- [CHECKPOINTS.md](../../CHECKPOINTS.md), [RUBRIC.md](../../RUBRIC.md) và [SUBMISSION.md](../../SUBMISSION.md): yêu cầu, tiêu chí đánh giá và sản phẩm cần nộp.
+- [docs/setup.md](../../docs/setup.md) và [docs/s1-gpu.md](../../docs/s1-gpu.md): chuẩn bị môi trường và quy trình S1.
+- [PyTorch — Previous Versions](https://pytorch.org/get-started/previous-versions/): phiên bản PyTorch, torchvision và CUDA.
+- [STACK.md](../../submission/s1/STACK.md): cấu hình thực tế và nguồn NVIDIA về tương thích GPU.
+- [OPTIMISE.md](../../submission/s1/OPTIMISE.md): phân tích thực nghiệm và tài liệu PyTorch về các kỹ thuật tối ưu.

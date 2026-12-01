@@ -1,75 +1,94 @@
 # S1 — Đo và tối ưu pipeline GPU
 
-## Phương pháp
+## 1. Phương pháp và nhận định ban đầu
 
-Đo trên RTX 5060 Ti bằng benchmark chuẩn của lab, dùng cùng dữ liệu, seed và môi trường. Baseline và profile được thu trước khi thay đổi pipeline. Mỗi tag lưu một bản source tại `versions/<tag>/pipeline.py`; benchmark giữ SHA của source tương ứng. Log chạy nằm trong `results/s1/logs/` ở root repo.
+Thí nghiệm dùng RTX 5060 Ti, 10.000 ảnh train, 2.000 ảnh test và seed 17. Mỗi lượt huấn luyện một epoch, sau đó đo suy luận và so dự đoán với model FP32 có cùng trọng số. Dữ liệu, optimizer và bộ đo của lab được giữ nguyên.
 
-## Baseline
+Pipeline gốc được đo và phân tích trước khi sửa. [Profile baseline](../../results/s1/profile_baseline_summary.json) ghi median **2,761 ms chờ dữ liệu** và **16,787 ms truyền + tính** mỗi bước ở batch 16. Convolution và optimizer chiếm nhiều thời gian; vì vậy, các thử nghiệm đầu tập trung vào FP16, cách bố trí bộ nhớ và kích thước batch. Chuẩn hóa ảnh trên CPU được khảo sát tiếp sau khi tăng batch.
 
-Pipeline gốc: batch train/inference 16, `num_workers=0`, tiền xử lý PIL trên CPU, FP32. Baseline hợp lệ trên CUDA: train 1.224,22 ảnh/s; inference 3.819,14 ảnh/s; p95 2,156 ms; agreement 1,000. Profile baseline: chờ dữ liệu 2,8 ms, truyền + tính 16,8 ms mỗi bước (median).
+Mỗi tag kế thừa một tag cha và thay một yếu tố. [Nhật ký thí nghiệm](versions/EXPERIMENT_LOG.md) giữ nhận định trước từng thay đổi; [bảng phiên bản](versions/README.md) liên kết mã nguồn với hash trong kết quả đo.
 
-## Lượt amp — nhận định trước khi sửa
+## 2. Kết quả các lượt đo
 
-Profile baseline cho thấy truyền + tính chiếm phần lớn thời gian; convolution backward và forward chiếm nhiều thời gian GPU. Thử một yếu tố: AMP FP16 cho train/inference, dùng GradScaler cho train và giữ tham số FP32. Giả thuyết: giảm thời gian convolution; cần kiểm tra overhead autocast ở batch nhỏ, agreement ≥ 0,98 và loss tail ≤ 1,15 lần baseline.
+Tốc độ huấn luyện và suy luận tính bằng ảnh/giây. Loss là trung bình ở 20% bước train cuối. Các giá trị được làm tròn từ JSON gốc; cả 12 lượt đều chạy hợp lệ trên CUDA và khớp 100% với tham chiếu FP32 cùng trọng số.
 
-Kết quả amp: train 1294.05 ảnh/s; inference 2794.96 ảnh/s; agreement 1.000; loss tail 1.827325. AMP chưa cải thiện inference ở batch 16; overhead chuyển dtype và kernel nhỏ cần được xem xét, chưa thể kết luận chỉ từ khả năng Tensor Core.
+| Tag | Huấn luyện | Suy luận | Loss cuối epoch |
+|---|---:|---:|---:|
+| [baseline](../../results/s1/bench_baseline.json) | 1.224,22 | 3.819,14 | 1,882780 |
+| [amp](../../results/s1/bench_amp.json) | 1.294,05 | 2.794,96 | 1,827325 |
+| [channels_last](../../results/s1/bench_channels_last.json) | 1.241,98 | 2.821,47 | 1,871893 |
+| [infer_half](../../results/s1/bench_infer_half.json) | 1.417,85 | 2.534,04 | 1,871893 |
+| [train_batch64](../../results/s1/bench_train_batch64.json) | 2.867,21 | 3.606,59 | 1,632227 |
+| [infer_batch64](../../results/s1/bench_infer_batch64.json) | 2.836,04 | 5.741,32 | 1,632227 |
+| [gpu_normalize](../../results/s1/bench_gpu_normalize.json) | 3.523,67 | 11.319,00 | 1,654476 |
+| [model_input](../../results/s1/bench_model_input.json) | 3.331,88 | 8.406,33 | 1,654476 |
+| [input_forward](../../results/s1/bench_input_forward.json) | 3.431,57 | 11.186,77 | 1,654476 |
+| [pinned_transfer](../../results/s1/bench_pinned_transfer.json) | 4.128,38 | 8.721,28 | 1,654476 |
+| [train_pinned](../../results/s1/bench_train_pinned.json) | 4.100,43 | 12.073,91 | 1,654476 |
+| [conv_bn_fusion](../../results/s1/bench_conv_bn_fusion.json) | 3.715,81 | 12.449,54 | 1,654476 |
 
-## Lượt channels_last — nhận định trước khi sửa
+## 3. Phân tích từng thay đổi
 
-Sau AMP, inference vẫn chậm hơn baseline ở batch nhỏ. Thử riêng layout channels_last cho model và input, giữ AMP và các batch size. Giả thuyết: kernel convolution FP16 tận dụng layout phù hợp hơn; kiểm tra bằng cùng benchmark, không giả định cải thiện trước khi đo.
+1. **`amp` — từ `baseline`.** Thời gian tính lớn là cơ sở thử AMP FP16 và GradScaler. Huấn luyện tăng nhẹ nhưng suy luận giảm từ 3.819,14 xuống 2.794,96 ảnh/s ở batch 16. Đây là một thay đổi không giúp ích cho đường suy luận trong phép đo này.
 
-Kết quả channels_last: train 1241.98, inference 2821.47 ảnh/s; agreement 1.000. Layout riêng chưa giải quyết overhead inference.
+2. **`channels_last` — từ `amp`.** Thử cách bố trí bộ nhớ phù hợp hơn với convolution FP16. Kết quả suy luận gần lượt AMP và vẫn dưới baseline; chưa đủ cơ sở kết luận lợi ích riêng của cách bố trí bộ nhớ ở batch nhỏ.
 
-## Lượt infer_half — nhận định trước khi sửa
+3. **`infer_half` — từ `channels_last`.** [Profile suy luận](../../results/s1/logs/infer_channels_last_profile.log) ghi 230 lần `aten::_to_copy` trong 10 batch. Model được chuyển sang FP16 một lần ở bước chuẩn bị để giảm việc đổi kiểu số lặp lại. Tốc độ vẫn giảm, cho thấy việc xử lý một loại chi phí chưa đủ để tăng tốc toàn pipeline.
 
-Profile trực tiếp `infer_step` trên model channels_last đã train ghi 230 lần `aten::_to_copy` trong 10 batch, CUDA `copy_` khoảng 1,147 ms trên tổng self CUDA 4,845 ms. Autocast mở lại mỗi batch làm việc chuyển weights lặp lại. Thử riêng chuẩn bị model inference bằng FP16 một lần; giữ AMP train, layout và batch size. Chi phí chuyển model được tính trong cold start; không đưa preprocessing ra ngoài vùng đo.
+4. **`train_batch64` — từ `infer_half`.** Với batch 16, một epoch có 625 bước cập nhật tham số. Tăng riêng batch train lên 64 giảm còn 157 bước, cải thiện tốc độ huấn luyện và vẫn đạt điều kiện kiểm tra loss. Batch suy luận giữ nguyên.
 
-Kết quả infer_half: train 1417.85, inference 2534.04 ảnh/s; agreement 1.000. Chuyển model FP16 một lần vẫn chưa giúp throughput ở batch 16; không xem giảm copy là bằng chứng tăng tốc end-to-end.
+5. **`infer_batch64` — từ `train_batch64`.** Tăng riêng batch suy luận lên 64 giảm số lần gọi model từ 125 xuống 32 trên 2.000 ảnh. Tốc độ tăng, nhưng p95 mỗi batch cũng tăng so với tag cha; đây là đánh đổi cần theo dõi khi chọn batch phục vụ.
 
-## Lượt train_batch64 — nhận định trước khi sửa
+6. **`gpu_normalize` — từ `infer_batch64`.** CPU vẫn đổi kiểu số và chuẩn hóa từng ảnh. Giữ resize PIL, truyền ảnh uint8 rồi chuẩn hóa theo batch trên GPU giúp suy luận tăng từ 5.741,32 lên 11.319,00 ảnh/s. Chi phí chuẩn hóa vẫn nằm trong phép đo, không được tính trước hoặc lưu cache ảnh ngoài vòng lặp.
 
-Baseline có 625 optimizer step cho 10.000 ảnh; profile ghi overhead launch và optimizer đáng kể so với kernel nhỏ. Thử riêng batch train 16 → 64 để giảm số step, giữ batch inference 16, AMP, layout và cách chuẩn bị inference. Kiểm tra loss tail vì batch train thay đổi quỹ đạo tối ưu.
+7. **`model_input` — từ `gpu_normalize`.** Profiler chuẩn gọi model trực tiếp nên cần xử lý input uint8 ngay tại model. Chuẩn hóa được chuyển vào pre-hook. Cách này giữ nguyên state_dict nhưng giảm tốc độ trong lượt đo, nên cần thử cách tích hợp khác.
 
-Kết quả train_batch64: train 2867.21 ảnh/s, loss tail 1.632227; inference 3606.59 ảnh/s, agreement 1.000.
+8. **`input_forward` — từ `model_input`.** Chuyển cùng phép chuẩn hóa từ hook vào `forward` của ResNet-18 để dùng thống nhất cho benchmark và profiler. Tốc độ suy luận tăng trở lại. Kiểm tra xác nhận tên tham số và giá trị khởi tạo trùng model gốc.
 
-## Lượt infer_batch64 — nhận định trước khi sửa
+9. **`pinned_transfer` — từ `input_forward`.** Thử bộ nhớ ghim (`pin_memory`) và `non_blocking` để hỗ trợ truyền CPU–GPU bất đồng bộ. Huấn luyện nhanh hơn nhưng suy luận chậm hơn trong lượt đo; chưa thể áp dụng cùng một lựa chọn cho cả hai đường chạy.
 
-Inference vẫn gọi model 125 lần cho 2.000 ảnh, profiler cho thấy overhead launch đáng kể. Thử riêng batch inference 16 → 64, giữ batch train 64 và các yếu tố khác. 2.000 ảnh tạo 32 batch, đủ để harness tính p95 bằng quantile; theo dõi trade-off latency và cold start.
+10. **`train_pinned` — từ `pinned_transfer`.** Tắt riêng pinning ở loader suy luận và giữ pinning cho train. Suy luận đạt 12.073,91 ảnh/s; kết quả này là cơ sở thử thêm việc giảm số phép toán trong model khi eval.
 
-Kết quả infer_batch64: train 2836.04, inference 5741.32 ảnh/s; p95 4.087 ms; agreement 1.000.
+11. **`conv_bn_fusion` — từ `train_pinned`.** Profile cho thấy 20 lớp BatchNorm còn được gọi trong mỗi lượt suy luận. Khi eval, dùng `fuse_conv_bn_eval` để gộp các cặp Conv–BatchNorm trước khi chuyển FP16. Tốc độ suy luận tăng 3,11%, p95 giảm 27,95% và cold start tăng 0,17% so với tag cha. Đường train không đổi nên không quy dao động tốc độ train giữa hai lượt cho fusion.
 
-## Lượt gpu_normalize — nhận định trước khi sửa
+Các lượt đầu cho thấy FP16 và channels-last không tự bảo đảm tăng tốc ở batch nhỏ. Profile ghi nhận chi phí chuyển kiểu số và gọi kernel; tăng batch và chuyển chuẩn hóa ảnh theo batch sang GPU mang lại cải thiện rõ hơn. Mỗi tag đo một lượt, vì vậy không coi chênh lệch nhỏ là kết luận ổn định hoặc dùng thay đổi riêng inference để giải thích dao động train.
 
-Baseline có 2,8 ms chờ dữ liệu mỗi batch 16; tăng batch inference đã giảm số lần gọi nhưng CPU vẫn thực hiện ToTensor/Normalize cho từng ảnh. Thử một yếu tố: chuyển đổi uint8→float và normalize theo batch trên GPU, giữ nguyên resize PIL 32→64, thứ tự nhãn và thống kê chuẩn hóa. Transport dùng uint8 thay vì float32; normalization được thực hiện trong train/infer_step, không precompute hay cache ảnh ngoài vùng đo. Đối chiếu tensor với transform gốc trước benchmark rồi kiểm agreement/loss bằng harness.
+## 4. Cấu hình được chọn và đánh đổi
 
-Kết quả gpu_normalize: train 3523.67, inference 11319.00 ảnh/s; loss tail 1.654476; agreement 1.000. Đối chiếu preprocessing ở 8 ảnh train/test: sai số tuyệt đối tối đa 4,768e-7.
+Chọn **conv_bn_fusion** vì có tốc độ suy luận cao nhất và p95 thấp trong các lượt đã đo. So với baseline, suy luận nhanh **3,26 lần**, huấn luyện nhanh **3,04 lần**. p95 giảm từ **2,156 xuống 1,700 ms/batch**; cold start tăng từ **0,090319 lên 0,099377 s**.
 
-## Lượt model_input — nhận định trước khi sửa
+Cấu hình gồm batch train/inference 64, `num_workers=0`, AMP FP16 với GradScaler và bộ nhớ channels-last. Resize PIL được giữ nguyên; ảnh uint8 được truyền sang GPU rồi chuẩn hóa trong `forward`. Train dùng pinned memory và non-blocking, còn loader suy luận không dùng pinning.
 
-Harness profile gọi model trực tiếp, không đi qua infer_step/train_one_epoch; loader uint8 vì vậy cần được xử lý ngay tại đầu vào model. Chuyển đúng cùng normalization sang forward pre-hook, giữ kiến trúc, state_dict, batch, precision và layout. Không thêm tham số hay buffer vào state_dict; benchmark tham chiếu vẫn dùng ResNet-18 gốc. Mục tiêu là nhất quán preprocessing ở mọi đường gọi, đồng thời kiểm tra overhead hook và chạy lại profile chuẩn trên source cuối.
+Trước khi suy luận, gộp 20 cặp Conv–BatchNorm bằng API chuẩn [fuse_conv_bn_eval](https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.fuse_conv_bn_eval.html), rồi chuyển model FP16. State_dict khi train vẫn tương thích ResNet-18 gốc; việc gộp chỉ diễn ra sau khi đọc checkpoint và được tính trong cold start.
 
-Kết quả model_input: train 3331.88, inference 8406.33 ảnh/s; agreement 1.000. Throughput inference giảm so với gpu_normalize; hook bổ sung đường dispatch nên cần đánh giá cách tích hợp khác, đồng thời chưa loại trừ biến thiên runtime.
+Kết quả được xuất bằng `python run.py s1 export --tag conv_bn_fusion`. [s1.json](../../results/s1.json) giữ **X_gpu = 12.449,54 ảnh/s**, **T_cold = 0,099377 s** và batch 64 cho S2/S3. Mã nguồn hiện tại khớp phiên bản của tag được chọn.
 
-## Lượt input_forward — nhận định trước khi sửa
+## 5. Kiểm tra và phạm vi số đo
 
-Giữ normalization tại ranh giới model để tương thích profiler, nhưng thay pre-hook bằng override forward của ResNet-18. Đây là một thay đổi cách tích hợp preprocessing; giữ toàn bộ cấu hình đo. Kiểm tra kiến trúc/state_dict và giá trị khởi tạo trùng ResNet-18 gốc trước khi đo để tránh làm thay đổi model tham chiếu.
+| Kiểm tra | Kết quả và bằng chứng |
+|---|---|
+| Chuẩn hóa ảnh | [8 ảnh thuộc hai split](../../results/s1/logs/preprocess_check.log), sai số tối đa 4,768e-7 so với transform gốc |
+| Kiến trúc khi train | [State_dict và trọng số khởi tạo](../../results/s1/logs/model_check.log) trùng ResNet-18 gốc |
+| Gộp Conv–BatchNorm | [Đủ 20 cặp](../../results/s1/logs/fusion_check.log), sai số FP32 trên mẫu kiểm tra tối đa 1,431e-6 |
+| Kết quả và mã nguồn | [Cả 12 lượt](../../results/s1/logs/validation_final.log) đạt độ khớp, loss, số ảnh, số bước, thời gian và hash; 15 file FROZEN nguyên vẹn |
 
-Kết quả input_forward: train 3431.57, inference 11186.77 ảnh/s; agreement 1.000. State_dict và weights khởi tạo trùng ResNet-18 gốc.
+Điều kiện loss là không quá 1,15 lần baseline, tương ứng **2,165197**. Tất cả lượt đo đều đạt. Tuy nhiên, loss sau một epoch chưa thay thế đánh giá chất lượng model trên tập độc lập; độ khớp 100% với tham chiếu cũng không phải độ chính xác phân loại 100%.
 
-## Lượt pinned_transfer — nhận định trước khi sửa
+Tốc độ suy luận tính trên cả vòng lặp lấy batch, truyền dữ liệu và `infer_step`. **p95 chỉ đo `infer_step` sau khi truyền dữ liệu lên GPU**; ở cấu hình cuối, bước này gồm cả chuẩn hóa ảnh trên GPU. Nó chưa gồm thời gian gom batch hoặc chờ trong hàng đợi. Vì vậy, cần đánh giá thêm tải đến và thời gian gom batch trước khi kết luận về SLO 200 ms.
 
-Sau khi chuyển normalize sang GPU, input uint8 được chuyển CPU→GPU mỗi batch. Thử riêng chiến lược transfer: pin_memory ở loader và non_blocking cho train transfer; các batch, precision, preprocessing và layout giữ nguyên. Pinning với num_workers=0 cũng có overhead CPU, nên chỉ giữ nếu kết quả end-to-end có lợi.
+**Cold start của bộ đo** gồm tạo model, nạp bộ trọng số đã đọc, chuẩn bị model và chạy batch đầu. Import framework, đọc checkpoint từ đĩa và tạo loader nằm ngoài khoảng thời gian này. Giá trị 0,099377 s không đại diện cho toàn bộ quá trình khởi động một dịch vụ.
 
-Kết quả pinned_transfer: train 4128.38, inference 8721.28 ảnh/s; agreement 1.000. Pinning giúp train nhưng làm giảm inference trong lượt đo này.
+[Profile mã nguồn cuối](../../results/s1/profile_conv_bn_fusion_summary.json) ghi 3,438 ms chờ dữ liệu và 11,709 ms truyền + tính mỗi batch 64. Profiler dùng vòng train FP32 riêng, không chạy AMP train hay fusion inference; số này không thay thế tốc độ benchmark. Do batch khác nhau, cũng không so trực tiếp thời gian mỗi bước với profile baseline batch 16.
 
-## Lượt train_pinned — nhận định trước khi sửa
+Kiểm tra riêng phần script S1 đạt **25/25 điểm ước tính công khai**. Ngưỡng GPU chưa hiệu chuẩn (`GPU_THRESHOLDS_CALIBRATED=False`); phần TA và vấn đáp chưa chấm.
 
-Tách tác động pinning theo đường chạy: chỉ tắt pin_memory ở infer_loader, giữ pinning/non_blocking của train và toàn bộ cấu hình còn lại. Mục tiêu là giữ lợi ích train và tránh overhead pinning trên inference; kiểm tra cả throughput, p95 và cold start trước khi chọn export.
+## 6. Bằng chứng và tái lập
 
-Kết quả train_pinned: train 4100.43, inference 12073.91 ảnh/s; p95 2.359 ms; cold start 0.099208 s; loss tail 1.654476; agreement 1.000. Chọn làm source cuối và export vì inference cao nhất trong các lượt đã đo, train đạt 3,35 lần baseline và profiler vẫn dùng được.
+JSON và log thực thi được giữ nguyên trong `results/s1/`. Checkpoint model và trace profiler lưu local theo `.gitignore`. Mã nguồn từng tag nằm trong [bảng phiên bản](versions/README.md); để đo lại, dùng phiên bản tương ứng với tag mới, tránh ghi đè kết quả đã lưu. Commit `60ca204` giữ mốc chuẩn bị; các lượt S1 được tách thành commit theo tag và vẫn giữ bản mã nguồn riêng để đối chiếu.
 
-## Lượt conv_bn_fusion — nhận định trước khi sửa
+```bash
+source .venv/bin/activate
+python run.py s1 report
+```
 
-Sau các tối ưu cơ bản, profile inference vẫn có 200 lần cudnn_batch_norm trong 10 batch (20 lớp BatchNorm mỗi forward). Trong eval, running statistics đã cố định nên có thể gộp Conv+BatchNorm bằng torch.nn.utils.fuse_conv_bn_eval. Thử riêng fusion ở prepare_for_inference, trước khi chuyển FP16; giữ cách train, batch, layout, normalize và transfer. Kỳ vọng giảm kernel và overhead inference; chi phí fusion phải nằm trong cold start. Kiểm tra agreement ≥ 0,98 vì làm tròn FP16 sau fusion có thể khác tham chiếu.
-
-Kết quả conv_bn_fusion: train 3715.81, inference 12449.54 ảnh/s; p95 1.700 ms; cold 0.099377 s; agreement 1.000. Đã gộp 20 cặp Conv/BN; sai số FP32 trên mẫu kiểm tra 1,431e-6. Giữ fusion vì p95 giảm rõ và inference cao nhất; thay đổi train giữa hai lượt không quy cho fusion do đường train không đổi.
+Tham khảo: [hướng dẫn S1](../../docs/s1-gpu.md), [PyTorch AMP](https://docs.pytorch.org/docs/2.14/notes/amp_examples.html), [channels-last](https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html). Đánh giá hiệu quả các kỹ thuật dựa trên số đo local nêu trên.
