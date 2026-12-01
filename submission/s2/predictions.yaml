@@ -1,0 +1,18 @@
+# Dự đoán ban đầu cho 8 worker; giữ nguyên sau khi đo.
+# Speed-up so với chạy tuần tự cùng workload.
+n_workers: 8
+w1_route_cost:
+  threads: 0.9
+  processes: 3.0
+  async: 1.0
+  why: "Python thuần bị giới hạn bởi GIL; process có thể chạy song song nhưng 16 task còn chịu chi phí spawn; coroutine không làm phép tính CPU song song."
+w2_checksum:
+  threads: 4.0
+  processes: 2.5
+  async: 1.0
+  why: "hashlib nhả GIL khi xử lý khối lớn nên threads có thể dùng nhiều CPU; process cũng song song nhưng tốn khởi động; async vẫn tính đồng bộ trong event loop."
+w3_remote_call:
+  threads: 7.0
+  processes: 5.5
+  async: 7.5
+  why: "IO chờ phản hồi 60 ms có thể chồng lấp với 8 yêu cầu; threads và async ít chi phí hơn process, vẫn chịu giới hạn concurrency và server cục bộ."
