@@ -83,7 +83,7 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
 
 
 def prepare_for_inference(model, device):
-    return model.to(device).eval()
+    return model.to(device).eval().half() if device.type == "cuda" else model.to(device).eval()
 
 
 @torch.no_grad()

@@ -19,3 +19,9 @@ Kết quả amp: train 1294.05 ảnh/s; inference 2794.96 ảnh/s; agreement 1.0
 Sau AMP, inference vẫn chậm hơn baseline ở batch nhỏ. Thử riêng layout channels_last cho model và input, giữ AMP và các batch size. Giả thuyết: kernel convolution FP16 tận dụng layout phù hợp hơn; kiểm tra bằng cùng benchmark, không giả định cải thiện trước khi đo.
 
 Kết quả channels_last: train 1241.98, inference 2821.47 ảnh/s; agreement 1.000. Layout riêng chưa giải quyết overhead inference.
+
+## Lượt infer_half — nhận định trước khi sửa
+
+Profile trực tiếp `infer_step` trên model channels_last đã train ghi 230 lần `aten::_to_copy` trong 10 batch, CUDA `copy_` khoảng 1,147 ms trên tổng self CUDA 4,845 ms. Autocast mở lại mỗi batch làm việc chuyển weights lặp lại. Thử riêng chuẩn bị model inference bằng FP16 một lần; giữ AMP train, layout và batch size. Chi phí chuyển model được tính trong cold start; không đưa preprocessing ra ngoài vùng đo.
+
+Kết quả infer_half: train 1417.85, inference 2534.04 ảnh/s; agreement 1.000. Chuyển model FP16 một lần vẫn chưa giúp throughput ở batch 16; không xem giảm copy là bằng chứng tăng tốc end-to-end.
