@@ -11,5 +11,6 @@ Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được 
 | [train_batch64](../../../results/s1/bench_train_batch64.json) | infer_half | Batch train 16 → 64 | `eaa31f4ebdc5f6d4` | [pipeline.py](train_batch64/pipeline.py) |
 | [infer_batch64](../../../results/s1/bench_infer_batch64.json) | train_batch64 | Batch inference 16 → 64 | `b6bf15e07c049aac` | [pipeline.py](infer_batch64/pipeline.py) |
 | [gpu_normalize](../../../results/s1/bench_gpu_normalize.json) | infer_batch64 | Chuẩn hóa trên GPU, truyền ảnh uint8 | `905afcda48a83860` | [pipeline.py](gpu_normalize/pipeline.py) |
+| [model_input](../../../results/s1/bench_model_input.json) | gpu_normalize | Đưa chuẩn hóa vào forward pre-hook | `37d5bbf6e03d8071` | [pipeline.py](model_input/pipeline.py) |
 
-Mã nguồn tại mốc này: `gpu_normalize`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
+Mã nguồn tại mốc này: `model_input`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.

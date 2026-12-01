@@ -43,3 +43,9 @@ Kết quả infer_batch64: train 2836.04, inference 5741.32 ảnh/s; p95 4.087 m
 Baseline có 2,8 ms chờ dữ liệu mỗi batch 16; tăng batch inference đã giảm số lần gọi nhưng CPU vẫn thực hiện ToTensor/Normalize cho từng ảnh. Thử một yếu tố: chuyển đổi uint8→float và normalize theo batch trên GPU, giữ nguyên resize PIL 32→64, thứ tự nhãn và thống kê chuẩn hóa. Transport dùng uint8 thay vì float32; normalization được thực hiện trong train/infer_step, không precompute hay cache ảnh ngoài vùng đo. Đối chiếu tensor với transform gốc trước benchmark rồi kiểm agreement/loss bằng harness.
 
 Kết quả gpu_normalize: train 3523.67, inference 11319.00 ảnh/s; loss tail 1.654476; agreement 1.000. Đối chiếu preprocessing ở 8 ảnh train/test: sai số tuyệt đối tối đa 4,768e-7.
+
+## Lượt model_input — nhận định trước khi sửa
+
+Harness profile gọi model trực tiếp, không đi qua infer_step/train_one_epoch; loader uint8 vì vậy cần được xử lý ngay tại đầu vào model. Chuyển đúng cùng normalization sang forward pre-hook, giữ kiến trúc, state_dict, batch, precision và layout. Không thêm tham số hay buffer vào state_dict; benchmark tham chiếu vẫn dùng ResNet-18 gốc. Mục tiêu là nhất quán preprocessing ở mọi đường gọi, đồng thời kiểm tra overhead hook và chạy lại profile chuẩn trên source cuối.
+
+Kết quả model_input: train 3331.88, inference 8406.33 ảnh/s; agreement 1.000. Throughput inference giảm so với gpu_normalize; hook bổ sung đường dispatch nên cần đánh giá cách tích hợp khác, đồng thời chưa loại trừ biến thiên runtime.

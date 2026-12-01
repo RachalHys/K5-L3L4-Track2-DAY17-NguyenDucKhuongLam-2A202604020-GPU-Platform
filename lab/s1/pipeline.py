@@ -54,8 +54,15 @@ def _prepare_batch(x):
     return x.contiguous(memory_format=torch.channels_last)
 
 
+def _prepare_model_input(model, inputs):
+    return (_prepare_batch(inputs[0]),)
+
+
 def build_model() -> torch.nn.Module:
-    return torchvision.models.resnet18(num_classes=10).to(memory_format=torch.channels_last)
+    model = torchvision.models.resnet18(num_classes=10).to(memory_format=torch.channels_last)
+    # Keep preprocessing on every forward path, including the frozen profiler.
+    model.register_forward_pre_hook(_prepare_model_input)
+    return model
 
 
 def make_optimizer(model):
@@ -78,7 +85,6 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     for step, (x, y) in enumerate(loader):
         x, y = x.to(device, memory_format=torch.channels_last), y.to(device)
-        x = _prepare_batch(x)
         with torch.autocast(device_type=device.type, dtype=torch.float16,
                             enabled=device.type == "cuda"):
             loss = F.cross_entropy(model(x), y)
@@ -98,7 +104,6 @@ def prepare_for_inference(model, device):
 
 @torch.no_grad()
 def infer_step(model, x):
-    x = _prepare_batch(x)
     with torch.autocast(device_type=x.device.type, dtype=torch.float16,
                         enabled=x.is_cuda):
         return model(x)

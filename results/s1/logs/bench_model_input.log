@@ -1,0 +1,6 @@
+[s1] train · tag=model_input
+  step    0  loss 2.441
+  step  100  loss 2.374
+     3332 img/s · epoch 3.0s
+[s1] infer · tag=model_input
+     8406 img/s · p50 4.06 ms · p95 4.40 ms · cold 0.1s · agreement 1.000
