@@ -56,20 +56,20 @@ Các bằng chứng chính:
 
 ### S2 — Cụm worker
 
-S2 dùng 8 worker cho matrix, có dự đoán được lưu và commit trước khi đo. Sau khi sửa pickle, bảo vệ điểm tạo pool dưới spawn và giới hạn async, matrix chạy đủ 12/12 ô.
+S2 so sánh các cách chạy song song với 8 worker. Dự đoán được lưu và commit trước khi đo. Các lỗi ban đầu về truyền hàm, khởi tạo process và async đã được xử lý; matrix sau sửa chạy đủ 12/12 ô.
 
 | Hạng mục | Kết quả chính |
 |---|---|
-| W1 — Python thuần | Process nhanh 3,66× so với tuần tự; threads không tăng tốc |
-| W2 — SHA-256 | Threads nhanh 6,73×; thư viện nhả GIL khi băm khối lớn |
-| W3 — IO cục bộ | Async nhanh 7,92×, với tối đa 8 yêu cầu đồng thời |
-| Scaling W1 | 8 process nhanh 4,07× so với 1 process; Amdahl s ≈ 9,77% |
-| Chia dữ liệu | 6.000 kiện xử lý đúng một lần, không thiếu/trùng; imbalance 1,0233× |
-| Autoscale cùng tải | CPU → queue: p95 chờ 209 → 4 s; chi phí 47.856,4 → 529,6 |
+| [W1 — Python thuần](../../results/s2/matrix.json) | Process nhanh 3,66× so với tuần tự; threads không tăng tốc |
+| [W2 — SHA-256](../../results/s2/matrix.json) | Threads nhanh 6,73×; thư viện nhả GIL khi băm khối lớn |
+| [W3 — IO cục bộ](../../results/s2/matrix.json) | Async nhanh 7,92×, với tối đa 8 yêu cầu đồng thời |
+| [Scaling W1](../../results/s2/scale_w1_processes.json) | 8 process nhanh 4,07× so với 1 process; Amdahl s ≈ 9,77% |
+| [Chia dữ liệu](../../results/s2/shard.json) | 6.000 kiện xử lý đúng một lần, không thiếu/trùng; imbalance 1,0233× |
+| Autoscale cùng tải | [CPU](../../results/s2/autoscale_cpu_sim.json) → [queue](../../results/s2/autoscale_queue_sim.json): p95 chờ 209 → 4 s; chi phí 47.856,4 → 529,6 |
 
-Chi phí autoscale gồm worker-giây và phần phạt chờ quá SLO 2 giây theo lab. Queue dùng nhiều worker-giây hơn để giảm hàng đợi, nhưng p95 vẫn vượt SLO; chưa thể kết luận bảo đảm độ trễ cho mọi tải.
+Chi phí autoscale gồm worker-giây và phần phạt chờ quá SLO 2 giây theo lab. Queue dùng nhiều worker-giây hơn nhưng giảm đáng kể thời gian chờ và tổng chi phí. Tuy vậy, p95 vẫn vượt SLO 2 giây.
 
-[Dự đoán ban đầu](../../submission/s2/predictions.yaml) và [FINDINGS.md](../../submission/s2/FINDINGS.md) trình bày dự đoán so với số đo, fit Amdahl và so sánh policy. Bằng chứng gồm [matrix](../../results/s2/matrix.json), [scaling](../../results/s2/scale_w1_processes.json), [shard](../../results/s2/shard.json), [CPU](../../results/s2/autoscale_cpu_sim.json), [queue](../../results/s2/autoscale_queue_sim.json) và [s2.json](../../results/s2.json).
+[Dự đoán ban đầu](../../submission/s2/predictions.yaml), [phân tích chi tiết](../../submission/s2/FINDINGS.md) và [kết quả tổng hợp S2](../../results/s2.json) cung cấp cơ sở cho các nhận xét trên. Các số liệu trong bảng được liên kết tới kết quả gốc.
 
 ### S3 — Thiết kế ứng dụng
 
@@ -83,7 +83,7 @@ Cấu hình cuối kết hợp AMP FP16, bộ nhớ channels-last và truyền b
 
 Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi huấn luyện vẫn nhanh hơn baseline 3,04 lần. Phân tích tác động riêng và các đánh đổi nằm trong OPTIMISE.
 
-S2 dùng các cơ chế của thư viện chuẩn: pool spawn, `starmap`, Semaphore và CRC32 trên toàn ID kiện. Policy queue dựa vào backlog và năng lực xử lý, giữ worker đang khởi động và chờ trước khi giảm; không thêm framework cho bài thực hành.
+Ở S2, các cách chạy đều dùng thư viện chuẩn. Process được tạo bằng spawn; async có giới hạn số yêu cầu đồng thời. Dữ liệu được chia bằng CRC32 trên toàn ID kiện để giữ kết quả ổn định giữa các process và tránh lệch tải theo kho. Policy queue dựa vào hàng đợi, tính cả worker đang khởi động và có khoảng chờ trước khi giảm số worker.
 
 ## 5. Khó khăn và cách xử lý
 
@@ -91,7 +91,7 @@ S2 dùng các cơ chế của thư viện chuẩn: pool spawn, `starmap`, Semaph
 
 Ở S1, AMP tại batch 16 chưa cải thiện suy luận. Pinning cũng cho kết quả khác nhau giữa train và inference. Các phép thử được giữ lại để giải thích vì sao một kỹ thuật phổ biến chỉ có lợi trong điều kiện phù hợp, thay vì áp dụng đồng loạt.
 
-Ở S2, lambda không pickle được dưới spawn, còn tạo pool khi import khiến process con khởi tạo lặp. Việc chia theo kho và dùng `hash()` cũng gây lệch tải, thiếu/trùng kiện. Các lỗi được sửa riêng; kết quả và log trước/sau được giữ để đối chiếu trong FINDINGS.
+Ở S2, các lỗi truyền hàm và khởi tạo pool được phát hiện khi chạy bằng spawn. Phần chia dữ liệu cũng gặp hai vấn đề riêng: phân bố theo kho không đều và kết quả băm có thể khác giữa các process. Sau khi xử lý từng nguyên nhân, matrix chạy đủ và dữ liệu không còn thiếu hoặc trùng kiện. Phần phân tích S2 giữ kết quả trước/sau để đối chiếu.
 
 ## 6. Tự đánh giá
 

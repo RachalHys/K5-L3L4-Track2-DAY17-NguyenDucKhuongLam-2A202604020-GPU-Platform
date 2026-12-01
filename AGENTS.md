@@ -37,6 +37,8 @@
 - Use Vietnamese for explanations while retaining API names and experiment tags.
   Keep the individual report focused on results and decisions; put per-run
   analysis and timing definitions in OPTIMISE, and setup commands in STACK.
+  Explain implementation in prose in the report and FINDINGS; include code only
+  when the lab requires it. Retain required equations and numerical evidence.
   Preserve the original experiment journal and raw logs during editorial work.
 - The confirmed student name is Nguyễn Đức Khương Lam; use the existing
   `2A202604020_NguyenDucKhuongLam.md` report filename.
