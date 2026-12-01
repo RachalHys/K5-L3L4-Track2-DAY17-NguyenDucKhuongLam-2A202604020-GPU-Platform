@@ -37,3 +37,9 @@ Kết quả train_batch64: train 2867.21 ảnh/s, loss tail 1.632227; inference 
 Inference vẫn gọi model 125 lần cho 2.000 ảnh, profiler cho thấy overhead launch đáng kể. Thử riêng batch inference 16 → 64, giữ batch train 64 và các yếu tố khác. 2.000 ảnh tạo 32 batch, đủ để harness tính p95 bằng quantile; theo dõi trade-off latency và cold start.
 
 Kết quả infer_batch64: train 2836.04, inference 5741.32 ảnh/s; p95 4.087 ms; agreement 1.000.
+
+## Lượt gpu_normalize — nhận định trước khi sửa
+
+Baseline có 2,8 ms chờ dữ liệu mỗi batch 16; tăng batch inference đã giảm số lần gọi nhưng CPU vẫn thực hiện ToTensor/Normalize cho từng ảnh. Thử một yếu tố: chuyển đổi uint8→float và normalize theo batch trên GPU, giữ nguyên resize PIL 32→64, thứ tự nhãn và thống kê chuẩn hóa. Transport dùng uint8 thay vì float32; normalization được thực hiện trong train/infer_step, không precompute hay cache ảnh ngoài vùng đo. Đối chiếu tensor với transform gốc trước benchmark rồi kiểm agreement/loss bằng harness.
+
+Kết quả gpu_normalize: train 3523.67, inference 11319.00 ảnh/s; loss tail 1.654476; agreement 1.000. Đối chiếu preprocessing ở 8 ảnh train/test: sai số tuyệt đối tối đa 4,768e-7.

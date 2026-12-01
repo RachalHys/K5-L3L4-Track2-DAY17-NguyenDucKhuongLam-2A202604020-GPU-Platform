@@ -1,0 +1,6 @@
+[s1] train · tag=gpu_normalize
+  step    0  loss 2.441
+  step  100  loss 2.374
+     3524 img/s · epoch 2.8s
+[s1] infer · tag=gpu_normalize
+     11319 img/s · p50 2.15 ms · p95 2.32 ms · cold 0.1s · agreement 1.000

@@ -19,7 +19,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import torchvision
-import torchvision.transforms as T
 from PIL import Image
 
 from lab.common import DATA
@@ -35,14 +34,24 @@ class ParcelImages(torch.utils.data.Dataset):
     def __init__(self, split: str):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
-        self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
 
     def __len__(self):
         return len(self.y)
 
     def __getitem__(self, i):
         img = Image.fromarray(self.x[i]).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
-        return self.tf(img), int(self.y[i])
+        x = torch.from_numpy(np.array(img, copy=True)).permute(2, 0, 1)
+        return x, int(self.y[i])
+
+
+def _prepare_batch(x):
+    """Normalize transported uint8 images inside the measured GPU step."""
+    if x.dtype == torch.uint8:
+        x = x.to(dtype=torch.float32, memory_format=torch.channels_last).div_(255.0)
+        mean = x.new_tensor(MEAN).view(1, 3, 1, 1)
+        std = x.new_tensor(STD).view(1, 3, 1, 1)
+        return x.sub_(mean).div_(std)
+    return x.contiguous(memory_format=torch.channels_last)
 
 
 def build_model() -> torch.nn.Module:
@@ -69,6 +78,7 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     for step, (x, y) in enumerate(loader):
         x, y = x.to(device, memory_format=torch.channels_last), y.to(device)
+        x = _prepare_batch(x)
         with torch.autocast(device_type=device.type, dtype=torch.float16,
                             enabled=device.type == "cuda"):
             loss = F.cross_entropy(model(x), y)
@@ -88,7 +98,7 @@ def prepare_for_inference(model, device):
 
 @torch.no_grad()
 def infer_step(model, x):
-    x = x.contiguous(memory_format=torch.channels_last)
+    x = _prepare_batch(x)
     with torch.autocast(device_type=x.device.type, dtype=torch.float16,
                         enabled=x.is_cuda):
         return model(x)
