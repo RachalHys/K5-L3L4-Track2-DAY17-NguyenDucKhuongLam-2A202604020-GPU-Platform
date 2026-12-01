@@ -31,3 +31,9 @@ Kết quả infer_half: train 1417.85, inference 2534.04 ảnh/s; agreement 1.00
 Baseline có 625 optimizer step cho 10.000 ảnh; profile ghi overhead launch và optimizer đáng kể so với kernel nhỏ. Thử riêng batch train 16 → 64 để giảm số step, giữ batch inference 16, AMP, layout và cách chuẩn bị inference. Kiểm tra loss tail vì batch train thay đổi quỹ đạo tối ưu.
 
 Kết quả train_batch64: train 2867.21 ảnh/s, loss tail 1.632227; inference 3606.59 ảnh/s, agreement 1.000.
+
+## Lượt infer_batch64 — nhận định trước khi sửa
+
+Inference vẫn gọi model 125 lần cho 2.000 ảnh, profiler cho thấy overhead launch đáng kể. Thử riêng batch inference 16 → 64, giữ batch train 64 và các yếu tố khác. 2.000 ảnh tạo 32 batch, đủ để harness tính p95 bằng quantile; theo dõi trade-off latency và cold start.
+
+Kết quả infer_batch64: train 2836.04, inference 5741.32 ảnh/s; p95 4.087 ms; agreement 1.000.

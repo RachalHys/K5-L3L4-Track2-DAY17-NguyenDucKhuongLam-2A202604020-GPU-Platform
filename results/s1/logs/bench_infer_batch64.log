@@ -1,0 +1,6 @@
+[s1] train · tag=infer_batch64
+  step    0  loss 2.441
+  step  100  loss 2.242
+     2836 img/s · epoch 3.5s
+[s1] infer · tag=infer_batch64
+     5741 img/s · p50 3.75 ms · p95 4.09 ms · cold 0.1s · agreement 1.000

@@ -9,5 +9,6 @@ Mỗi tag giữ mã nguồn và kết quả đo tương ứng. SHA-256 được 
 | [channels_last](../../../results/s1/bench_channels_last.json) | amp | Bố trí model và ảnh đầu vào theo channels_last | `6ae924a50b8209ae` | [pipeline.py](channels_last/pipeline.py) |
 | [infer_half](../../../results/s1/bench_infer_half.json) | channels_last | Chuyển trọng số suy luận sang FP16 một lần | `f3dcc351571d6dc7` | [pipeline.py](infer_half/pipeline.py) |
 | [train_batch64](../../../results/s1/bench_train_batch64.json) | infer_half | Batch train 16 → 64 | `eaa31f4ebdc5f6d4` | [pipeline.py](train_batch64/pipeline.py) |
+| [infer_batch64](../../../results/s1/bench_infer_batch64.json) | train_batch64 | Batch inference 16 → 64 | `b6bf15e07c049aac` | [pipeline.py](infer_batch64/pipeline.py) |
 
-Mã nguồn tại mốc này: `train_batch64`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
+Mã nguồn tại mốc này: `infer_batch64`. [Nhật ký thí nghiệm](EXPERIMENT_LOG.md) lưu nhận định và kết quả theo thứ tự thực hiện.
