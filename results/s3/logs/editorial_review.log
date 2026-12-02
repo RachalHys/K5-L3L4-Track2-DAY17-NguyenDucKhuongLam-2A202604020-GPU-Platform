@@ -1,0 +1,19 @@
+PASS: serving_local.json cpu_preprocess: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json cpu_infer: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json gpu_infer: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json gpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json cpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: input_sensitivity.json cpu_preprocess: sample count, mean, p95, round minimum and raw log agree
+PASS: input_sensitivity.json cpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: load_local.json 20 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: load_local.json 60 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: load_local.json 150 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: input_sensitivity.json 20 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: input_sensitivity.json 60 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: high-detail probe load-helper hash matches
+PASS: peak/average windows, both tier formulas, threefold load and alternative costs agree
+PASS: 121 protected S1/S2/infrastructure files unchanged
+PASS: all pre-review S3 JSON/logs and S2 predictions preserve bytes and mtime
+PASS: required document sections, links, three manifests, five failure modes and single AI disclosure
+PASS: 15 FROZEN files, whitespace, unchanged HEAD and empty staging
+PASS: eight-hour shift-only lower bound follows stated rate; continuous baseline stays 24h

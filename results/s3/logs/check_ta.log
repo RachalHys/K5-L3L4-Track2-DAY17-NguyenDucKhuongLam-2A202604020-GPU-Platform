@@ -1,0 +1,22 @@
+
+Section 3 · consistency checks (the TA judges the design itself)
+  ✓ design.yaml exists
+  ✓ a DESIGN file in any format
+  ✓ app named and described
+  ✓ peak load, SLO and the reason for them
+  ✓ at least 2 tiers
+  ✓ [api-preprocess] replicas_peak = ceil(λ·share / (X·ρ))
+  ✓ [api-preprocess] in_flight = λ·W (Little)
+  ✓ [api-preprocess] scale signal chosen
+  ✓ [classifier] replicas_peak = ceil(λ·share / (X·ρ))
+  ✓ [classifier] in_flight = λ·W (Little)
+  ✓ [classifier] scale signal chosen
+  ✓ evidence matches results/s1.json
+  ✓ evidence matches results/s2.json
+  ✓ cost filled
+  ✓ ≥ 3 failure modes with detect + respond
+  ✓ 2–4 manifest files
+  ✓ every nvidia.com/gpu is a whole number
+  ✓ a serving manifest has a readinessProbe
+
+  18/18 checks pass

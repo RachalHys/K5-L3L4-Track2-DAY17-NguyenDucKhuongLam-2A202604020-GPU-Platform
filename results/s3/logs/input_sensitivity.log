@@ -1,0 +1,6 @@
+cpu_preprocess: min-round 107.89 req/s; mean 8.800 ms; p95 9.742 ms
+cpu_local_path: min-round 68.59 req/s; mean 14.335 ms; p95 14.742 ms
+20 req/s: completed 200/200; expired 0; rejected 0; p95 14.91 ms
+60 req/s: completed 600/600; expired 0; rejected 0; p95 14.51 ms
+Input mean/max bytes: 826688.9375 827174
+Saved /home/rachal/projects/K5-L3L4-Track2-DAY17-NguyenDucKhuongLam-2A202604020-GPU-Platform/results/s3/input_sensitivity.json

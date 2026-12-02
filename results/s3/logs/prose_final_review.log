@@ -1,0 +1,118 @@
+$ .venv/bin/python -B run.py s3 check
+
+Section 3 · consistency checks (the TA judges the design itself)
+  ✓ design.yaml exists
+  ✓ a DESIGN file in any format
+  ✓ app named and described
+  ✓ peak load, SLO and the reason for them
+  ✓ at least 2 tiers
+  ✓ [api-preprocess] replicas_peak = ceil(λ·share / (X·ρ))
+  ✓ [api-preprocess] in_flight = λ·W (Little)
+  ✓ [api-preprocess] scale signal chosen
+  ✓ [classifier] replicas_peak = ceil(λ·share / (X·ρ))
+  ✓ [classifier] in_flight = λ·W (Little)
+  ✓ [classifier] scale signal chosen
+  ✓ evidence matches results/s1.json
+  ✓ evidence matches results/s2.json
+  ✓ cost filled
+  ✓ ≥ 3 failure modes with detect + respond
+  ✓ 2–4 manifest files
+  ✓ every nvidia.com/gpu is a whole number
+  ✓ a serving manifest has a readinessProbe
+
+  18/18 checks pass
+
+$ .venv/bin/python -B submission/s3/validate.py
+PASS: measurement script matches recorded hash
+PASS: lab/s1/pipeline.py source matches
+PASS: data/cifar10k.npz source matches
+PASS: results/s1/ckpt_conv_bn_fusion.pt source matches
+PASS: cpu_preprocess has all samples
+PASS: cpu_preprocess summary matches samples
+PASS: cpu_infer has all samples
+PASS: cpu_infer summary matches samples
+PASS: gpu_infer has all samples
+PASS: gpu_infer summary matches samples
+PASS: cpu_local_path has all samples
+PASS: cpu_local_path summary matches samples
+PASS: gpu_local_path has all samples
+PASS: gpu_local_path summary matches samples
+PASS: logix-api sizing uses recorded measurement
+PASS: logix-api cold-start headroom
+PASS: logix-api selectors match
+PASS: logix-api replica bounds match
+PASS: logix-api CPU and HPA match sizing
+PASS: logix-api probe configuration
+PASS: logix-api CPU-only plan matches manifest
+PASS: logix-classifier sizing uses recorded measurement
+PASS: logix-classifier cold-start headroom
+PASS: logix-classifier selectors match
+PASS: logix-classifier replica bounds match
+PASS: logix-classifier CPU and HPA match sizing
+PASS: logix-classifier probe configuration
+PASS: logix-classifier CPU-only plan matches manifest
+PASS: model and queue contract matches design
+PASS: API admission limits match design
+PASS: load assumptions agree
+PASS: min compute/day and zero GPU-hours
+PASS: peak compute/day and zero GPU-hours
+PASS: cost per 1,000 requests
+PASS: GPU comparison unit cost follows stated assumptions
+PASS: cheaper alternative has measured basis
+PASS: high-detail input probe provenance and limits
+PASS: cost sensitivity follows stated multiplier
+PASS: SLO budget sums to target
+PASS: load probe source and checkpoint match
+PASS: 20 req/s accounts for all successes and failures
+PASS: 60 req/s accounts for all successes and failures
+PASS: 150 req/s accounts for all successes and failures
+PASS: high-detail 20 req/s accounts for all requests
+PASS: high-detail 60 req/s accounts for all requests
+All extra checks passed. These checks do not deploy or exercise HTTP readiness endpoints.
+
+$ .venv/bin/python -B run.py status
+
+LAB 17 · progress
+  ── pre ──
+   ● env.json (GPU notebook)
+   ● local.json (laptop)
+  ── s1 ──
+   ● baseline measured
+   ● profile captured
+   ● ≥ 3 optimised runs
+   ● STACK.md + OPTIMISE.md
+   ● results/s1.json exported
+  ── s2 ──
+   ● predictions written first
+   ● matrix measured
+   ● shard correct
+   ● queue policy replayed
+   ● results/s2.json exported
+  ── s3 ──
+   ● design.yaml
+   ● DESIGN (any format)
+
+  ████████████████████████████ 14/14
+
+PASS: serving_local.json cpu_preprocess: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json cpu_infer: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json gpu_infer: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json gpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: serving_local.json cpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: input_sensitivity.json cpu_preprocess: sample count, mean, p95, round minimum and raw log agree
+PASS: input_sensitivity.json cpu_local_path: sample count, mean, p95, round minimum and raw log agree
+PASS: load_local.json 20 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: load_local.json 60 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: load_local.json 150 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: input_sensitivity.json 20 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: input_sensitivity.json 60 rps: all outcomes, waits, p95, throughput and raw log agree
+PASS: high-detail probe load-helper hash matches
+PASS: peak/average windows, both tier formulas, threefold load and alternative costs agree
+PASS: 121 protected S1/S2/infrastructure files unchanged
+PASS: all pre-review S3 JSON/logs and S2 predictions preserve bytes and mtime
+PASS: required document sections, links, three manifests, five failure modes and single AI disclosure
+PASS: 15 FROZEN files, whitespace, unchanged HEAD and empty staging
+
+PASS: all pre-edit S3 documents, scripts, manifests, JSON and logs preserve bytes and mtime
+
+PASS: report omits commit hashes; one tool/purpose disclosure uses reference and suggestion language; no AI attribution in S3 prose

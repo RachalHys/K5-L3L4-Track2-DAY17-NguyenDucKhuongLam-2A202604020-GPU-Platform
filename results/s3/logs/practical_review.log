@@ -1,0 +1,21 @@
+lab/common.py: OK
+lab/s1/bench.py: OK
+lab/s1/prepare_data.py: OK
+lab/s2/workloads.py: OK
+lab/s2/iosrv.py: OK
+lab/s2/measure.py: OK
+lab/s2/cluster.py: OK
+lab/s2/sim.py: OK
+lab/s2/trace.py: OK
+lab/s2/distdata.py: OK
+lab/s2/spawncheck.py: OK
+lab/s3/check.py: OK
+grader/evaluate.py: OK
+grader/reference_costs.json: OK
+grader/thresholds.py: OK
+PASS: 121 protected S1/S2 files unchanged
+PASS: sizing uses slower detailed inputs; alternative comparison recomputed correctly
+PASS: final report/evidence links and whitespace
+PASS: S3 eight questions and individual report seven sections retained; official67/67; no commit/push
+TA cross-check: realistic input sensitivity, HPA delay, API admission, classifier queue, retry-at-one-layer, service-unavailable response, gateway prerequisites, rollout capacity and cost sensitivity are explicit.
+LIMIT: synthetic inputs and short local runs; not an HTTP/Kubernetes deployment or parcel accuracy evaluation.

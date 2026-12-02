@@ -1,0 +1,7 @@
+cpu_preprocess: min-round 270.96 req/s; mean 3.661 ms; p95 3.845 ms
+cpu_infer: min-round 195.01 req/s; mean 4.983 ms; p95 5.277 ms
+gpu_infer: min-round 667.66 req/s; mean 1.465 ms; p95 1.522 ms
+gpu_local_path: min-round 172.86 req/s; mean 5.608 ms; p95 5.882 ms
+cpu_local_path: min-round 111.46 req/s; mean 8.846 ms; p95 9.221 ms
+Model cold 0.524 s; CPU/GPU labels agree 100.00%
+Saved results/s3/serving_local.json

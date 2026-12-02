@@ -1,0 +1,26 @@
+lab/common.py: OK
+lab/s1/bench.py: OK
+lab/s1/prepare_data.py: OK
+lab/s2/workloads.py: OK
+lab/s2/iosrv.py: OK
+lab/s2/measure.py: OK
+lab/s2/cluster.py: OK
+lab/s2/sim.py: OK
+lab/s2/trace.py: OK
+lab/s2/distdata.py: OK
+lab/s2/spawncheck.py: OK
+lab/s3/check.py: OK
+grader/evaluate.py: OK
+grader/reference_costs.json: OK
+grader/thresholds.py: OK
+PASS: 121 protected S1/S2 code, predictions, environment and raw evidence files unchanged
+PASS: all S3 Python helpers parse
+PASS: 100-user traffic scenario and daily request count agree, including 15-minute peak
+PASS: local links and whitespace: submission/s3/DESIGN.md
+PASS: local links and whitespace: submission/s3/MEASUREMENTS.md
+PASS: local links and whitespace: report/individual/2A202604020_NguyenDucKhuongLam.md
+PASS: local links and whitespace: report/individual/README.md
+PASS: eight design questions, seven report sections, one brief disclosure; no large artifacts
+PASS: official total67/67, S3script12/12; HEAD unchanged and no staged changes, no commit/push
+LIMIT: design/proposed service images; no Kubernetes deployment, HTTP load test or parcel-image accuracy validation claimed.
+TA review: required artifacts/evidence/formulas/sources present; simple CPU choice justified by batch1 measurements.

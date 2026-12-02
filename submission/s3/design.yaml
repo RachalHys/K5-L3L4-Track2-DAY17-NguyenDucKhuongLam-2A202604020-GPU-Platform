@@ -1,0 +1,210 @@
+# S3/CP5 — thiết kế; số đo, giả định và phạm vi kiểm chứng được tách rõ.
+app:
+  name: LogiX-VN — phân loại ảnh kiện hàng
+  one_line: Dịch vụ phân loại ảnh kiện hàng tại trạm phân loại theo Day 17, dùng lại model S1; thiết kế
+    mở rộng từ một lên 100 người ở các vị trí tác nghiệp.
+  model_scope: Giữ nguyên kiến trúc, trọng số và tiền xử lý của model S1. Đầu ra theo mười lớp CIFAR-10
+    của bộ dữ liệu lab; chưa kiểm chứng độ chính xác trên ảnh kiện hàng thực.
+  response: Nhãn dự đoán theo model, mã request và phiên bản model; trả về đúng lượt gửi ảnh.
+  model_version: conv_bn_fusion
+  request_id_scope: Mã request duy nhất trên toàn dịch vụ cho từng lượt ảnh; retry cùng ảnh giữ nguyên mã.
+load:
+  peak_rps: 20
+  peak_to_avg: 5
+  slo_p95_ms: 1000
+  slo_reason: Kết quả về trước lượt ảnh tiếp theo ở nhịp peak một ảnh mỗi 5 giây/vị trí; mục tiêu
+    một giây chừa thời gian cho thao tác tiếp theo.
+  assumption_why: Kịch bản mở rộng từ một lên 100 người/vị trí tác nghiệp trong trạm phân loại. Ca 8 giờ
+    có tải trung bình 4 ảnh/s, đã gồm 15 phút kiện về dồn theo chuyến ở 20 ảnh/s. Mỗi vị trí phát sinh
+    trung bình một ảnh/25 giây; tại peak một ảnh/5 giây. Tải ngoài peak khoảng 3,48 ảnh/s. Đây là giả
+    định theo ảnh phát sinh trong luồng xử lý, không phải khảo sát LogiX hay yêu cầu nhân viên upload
+    thủ công liên tục. Chi phí lấy cấu hình giữ sẵn 24 giờ làm mốc; có thể chạy theo ca khi lịch ca
+    đã cố định.
+  active_hours_per_day: 8
+  average_rps_during_shift: 4
+  requests_per_day: 115200
+  average_window: ca làm việc 8 giờ
+  input_max_bytes: 1048576
+  input_max_width: 1280
+  input_max_height: 720
+  peak_duration_minutes: 15
+  arrival_assumption: Các vị trí gửi lệch thời điểm; phép thử tải đến đều chưa kiểm chứng đợt nhiều
+    ảnh đến cùng lúc.
+tiers:
+- name: api-preprocess
+  kind: Deployment
+  bound: cpu
+  load_share: 1.0
+  per_replica_rps: 100
+  target_util: 0.7
+  replicas_peak: 1
+  replicas_min: 1
+  latency_s: 0.008799986124722636
+  in_flight: 0.17599972249445273
+  cold_start_s: 2
+  cold_start_headroom_requests: 40
+  scale_signal: cpu
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  measurement_key: cpu_preprocess
+  max_replicas: 2
+  latency_scope: Thời gian tính local; chưa gồm HTTP, mạng hoặc hàng đợi. L chỉ biểu diễn số request đang
+    tính trong phạm vi này.
+  measurement_source: results/s3/input_sensitivity.json
+- name: classifier
+  kind: Deployment
+  bound: cpu
+  load_share: 1.0
+  per_replica_rps: 190
+  target_util: 0.7
+  replicas_peak: 1
+  replicas_min: 1
+  latency_s: 0.004983422340558263
+  in_flight: 0.09966844681116527
+  cold_start_s: 20
+  cold_start_headroom_requests: 400
+  scale_signal: cpu
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  measurement_key: cpu_infer
+  max_replicas: 2
+  latency_scope: Thời gian tính local; chưa gồm HTTP, mạng hoặc hàng đợi. L chỉ biểu diễn số request đang
+    tính trong phạm vi này.
+  measurement_source: results/s3/serving_local.json
+evidence:
+  from_s1:
+    X_gpu_img_s: 12449.538286470406
+    T_cold_s: 0.09937674899992999
+  from_s2:
+    queue_policy_p95_wait_s: 4
+    cpu_policy_p95_wait_s: 209
+  from_s3:
+    source: results/s3/serving_local.json
+    capacity_rule: Mỗi bước lấy vòng chậm nhất rồi làm tròn xuống bội 10 req/s. Tiền xử lý dùng phép thử
+      JPEG nhiều chi tiết; suy luận dùng batch 1 đã đo. Một CPU logic, một luồng tính.
+    scope: Số đo local, không có HTTP, mạng hoặc Kubernetes; ảnh JPEG thử nghiệm phóng từ CIFAR-10, không
+      phải ảnh kiện hàng thực.
+    load_source: results/s3/load_local.json
+    input_sensitivity_source: results/s3/input_sensitivity.json
+cost:
+  gpu_hour_usd: 0.03432420091324201
+  gpu_hours_per_day_min: 0
+  gpu_hours_per_day_peak: 0
+  usd_per_1k_requests: 0.008333333333333333
+  cpu_replica_hour_usd: 0.02
+  cpu_replica_hour_basis: Giả định đơn giá nội bộ cho 1 vCPU và phần RAM của một replica; không phải báo
+    giá cloud.
+  service_hours_per_day: 24
+  service_hours_basis: Mốc dự toán chạy liên tục để giữ cấu hình vận hành đơn giản; chưa tối ưu lịch
+    bật/tắt theo ca.
+  shift_only_compute_lower_bound_usd: 0.32
+  shift_schedule_note: Hai tầng chạy đúng tám giờ tốn 0,32 USD/ngày, cộng chi phí bật trước và dừng
+    sau ca. Cần xác nhận không có yêu cầu ngoài ca; manifest hiện tại chưa cấu hình lịch này.
+  cpu_hours_per_day_min: 48
+  cpu_hours_per_day_peak: 48
+  daily_usd_min: 0.96
+  daily_usd_peak: 0.96
+  scope: Dự toán compute của hai tầng; chưa gồm thiết bị chụp, Internet, lưu ảnh dài hạn, vận hành và
+    thuế.
+  gpu_hour_basis:
+    purpose: Chỉ dùng để so sánh phương án thêm GPU; phương án chính không yêu cầu GPU.
+    reference_purchase_usd: 429
+    reference_purchase_basis: MSRP 16 GB lúc ra mắt 2025, không phải giá thị trường hiện tại hay hóa đơn
+      máy thực hành.
+    lifetime_years: 3
+    hours_per_year: 8760
+    power_budget_kw: 0.18
+    electricity_usd_kwh: 0.1
+    electricity_basis: Giả định cho dự toán, không phải biểu giá điện địa phương. 180 W là TGP dùng làm
+      ngân sách trần, không phải điện đo thực tế.
+    source_price: https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Blackwell-GeForce-RTX-Arrives-for-Every-Gamer-Starting-at-299/default.aspx
+    source_power: https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/
+  budget_scope: Đơn giá nội bộ giả định theo replica CPU, không phải tổng TCO hoặc bảng giá cloud. Thêm
+    ngân sách nhạy cảm để không coi số compute danh nghĩa là toàn bộ chi phí.
+  planning_multiplier: 2
+  planning_daily_usd: 1.92
+  planning_usd_per_1k_requests: 0.016666666666666666
+failure_modes:
+- what: Ảnh hỏng, sai định dạng hoặc vượt 1 MiB/1280×720.
+  detect: Kiểm tra MIME, số byte, kích thước và lỗi giải mã trước khi nhận vào hàng đợi; thống kê tỷ
+    lệ ảnh bị từ chối theo nguyên nhân.
+  respond: Trả 400 cho ảnh lỗi, 413 cho ảnh vượt giới hạn; hướng dẫn gửi lại, không retry tự động cùng
+    payload.
+- what: Nhiều vị trí tác nghiệp gửi ảnh khi kiện về dồn, làm hàng đợi suy luận vượt thời hạn.
+  detect: Tuổi việc lâu nhất > 100 ms trong 30 giây; theo dõi 429 và p95 từ lúc gửi đến nhận kết quả.
+  respond: API giới hạn tám request đang xử lý hoặc đợi phản hồi và chờ giải mã tối đa 25 ms; model queue
+    tối đa 32 việc, TTL 250 ms. Khi đầy/quá hạn trả 429. Retry chỉ ở phía gửi, tối đa hai lần có jitter;
+    HPA không phản ứng tức thì.
+- what: Sai hoặc thiếu checkpoint khiến model không tải được sau cập nhật.
+  detect: Kiểm tra hash và kích thước đầu ra, thử suy luận trước khi báo Ready; cảnh báo nếu Pod không
+    Ready sau 60 giây.
+  respond: Không nhận request vào Pod lỗi; rolling update giữ bản cũ, rollback khi cần. Khi không có worker
+    Ready, API trả 503 sớm; không giữ người dùng chờ hết cold start.
+- what: Model đổi miền dữ liệu hoặc ảnh mờ tạo nhãn không đáng tin.
+  detect: Tỷ lệ nhãn sai trên tập ảnh có nhãn phù hợp, kèm số phản hồi báo sai theo từng phiên bản.
+  respond: Yêu cầu gửi ảnh rõ hơn; tạm dừng hoặc rollback phiên bản làm chất lượng giảm. Không coi benchmark
+    CIFAR-10 là chứng nhận độ chính xác trên ảnh kiện hàng thực.
+- what: Gắn kết quả vào nhầm lượt ảnh khi phản hồi về khác thứ tự.
+  detect: Phía gửi đối chiếu mã request của ảnh đang chờ với mã trong phản hồi, đếm phản hồi không khớp.
+  respond: Bỏ phản hồi không khớp; không gán theo thứ tự đến. Giữ mã request khi retry cùng ảnh; gắn phiên
+    bản model trong kết quả để truy lại.
+alternatives:
+  merged_cpu:
+    description: Gộp API, tiền xử lý và model trong một replica 1 vCPU.
+    per_replica_rps: 60
+    target_util: 0.7
+    replicas_peak: 1
+    daily_usd: 0.48
+    usd_per_1k_requests: 0.004166666666666667
+    same_cost_example_rps: 60
+    tradeoff: Giảm cách ly lỗi và không scale riêng từng bước. Với ảnh nhiều chi tiết, năng lực dùng tính
+      là 60 req/s; mục tiêu 70% cho 42 req/s. Tại 60 req/s cần hai replica, bằng số vCPU của phương án
+      tách tầng.
+    measurement_source: results/s3/input_sensitivity.json
+  gpu:
+    description: Giữ API CPU và thay tầng model bằng 1 GPU 5060 Ti 16 GB, kèm 1 vCPU điều khiển.
+    per_replica_rps: 660
+    replicas_peak: 1
+    gpu_hours_per_day: 24
+    daily_usd: 1.7837808219178082
+    usd_per_1k_requests: 0.015484208523592084
+    tradeoff: Suy luận nhanh hơn nhưng không cần thiết cho tải 20 req/s; chi phí GPU là dự toán tham chiếu,
+      chưa bao gồm khấu hao toàn máy.
+resilience:
+  availability_scope: Phương án cơ bản tự khởi động lại và retry có giới hạn; một replica mỗi tầng không
+    bảo đảm phục vụ liên tục khi Pod hoặc node hỏng.
+  model_queue_limit: 32
+  model_queue_ttl_ms: 250
+  cold_start_basis: Ngân sách lập kế hoạch 2 giây cho API và 20 giây cho Pod model, không phải cold start
+    đo trên Kubernetes.
+  slo_budget_ms:
+    upload_and_network: 300
+    api: 50
+    queue: 250
+    inference: 50
+    return: 50
+    reserve: 300
+  retry_policy: Chỉ phía gửi retry, tối đa hai lần cho 429/503/timeout, giãn cách có jitter và theo Retry-After.
+    Không retry lỗi ảnh 400/413. Thất bại ban đầu vẫn được tính, không nhận retry là hoàn thành trong
+    SLO của lần gửi đầu.
+  retry_exhausted: Báo gửi chưa thành công, giữ ảnh để người thao tác chủ động gửi lại; chỉ hiển thị
+    kết quả phân loại khi nhận được phản hồi hợp lệ.
+  slo_scope: Mục tiêu p95 một giây cho lần gửi đầu khi có worker Ready; theo dõi thêm tỷ lệ thành công.
+    429/503/timeout được tính là lần gửi thất bại, không loại khỏi số liệu để nhận đạt SLO.
+  unavailable_response: Khi model không có endpoint Ready, API trả 503 sớm; không giữ request chờ toàn
+    bộ cold start.
+  rollout_capacity: Đủ tài nguyên cho tối đa bốn replica thường trực khi HPA lên max, và ít nhất một vCPU
+    bổ sung trong lúc rolling update từng tầng.
+  access: Vị trí tác nghiệp trong trạm dùng mạng nội bộ/VPN qua gateway HTTPS, xác thực sẵn có. Hai Service là nội bộ;
+    gateway là điều kiện hạ tầng và nằm ngoài chi phí compute.
+  api_max_in_flight: 8
+  api_preprocess_queue_ttl_ms: 25
+  network_basis: Ngân sách upload 300 ms giả định mạng nội bộ/VPN đủ băng thông. Một ảnh 1 MiB trong
+    300 ms cần khoảng 28 Mbit/s; nếu cả 20 ảnh/s đều đạt 1 MiB, băng thông chung vào dịch vụ cần khoảng
+    168 Mbit/s, chưa gồm overhead. Chưa đo mạng thực.
+verification_scope: Đã đo batch 1 và thử tải trên worker local; đã kiểm thiết kế và schema manifest. Chưa
+  build image dịch vụ, chưa triển khai hay load-test Kubernetes.

@@ -1,0 +1,8 @@
+Official Kubernetes v1.34.0 OpenAPI2 schema SHA256: d3b0cdc2fda15c753206d25ab459dc7c12df64e2fd652b6809687471ea751c37
+PASS: submission/s3/manifests/api.yaml Deployment logix-api
+PASS: submission/s3/manifests/api.yaml Service logix-api
+PASS: submission/s3/manifests/autoscale.yaml HorizontalPodAutoscaler logix-api
+PASS: submission/s3/manifests/autoscale.yaml HorizontalPodAutoscaler logix-classifier
+PASS: submission/s3/manifests/classifier.yaml Deployment logix-classifier
+PASS: submission/s3/manifests/classifier.yaml Service logix-classifier
+Validated 6 resources, with unknown fields rejected. This is offline schema validation, not server admission or deployment.

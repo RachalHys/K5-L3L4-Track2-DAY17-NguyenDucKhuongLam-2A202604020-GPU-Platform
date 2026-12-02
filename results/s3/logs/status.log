@@ -1,0 +1,22 @@
+
+LAB 17 · progress
+  ── pre ──
+   ● env.json (GPU notebook)
+   ● local.json (laptop)
+  ── s1 ──
+   ● baseline measured
+   ● profile captured
+   ● ≥ 3 optimised runs
+   ● STACK.md + OPTIMISE.md
+   ● results/s1.json exported
+  ── s2 ──
+   ● predictions written first
+   ● matrix measured
+   ● shard correct
+   ● queue policy replayed
+   ● results/s2.json exported
+  ── s3 ──
+   ● design.yaml
+   ● DESIGN (any format)
+
+  ████████████████████████████ 14/14

@@ -16,7 +16,7 @@
 
 Sau khi chuẩn bị môi trường và dữ liệu ở CP1, S1 được thực hiện trên RTX 5060 Ti bằng công cụ đo chuẩn của lab. Pipeline gốc được đo làm mốc (baseline), sau đó phân tích thời gian bằng profiler và thử lần lượt 11 thay đổi. Các thử nghiệm tập trung vào kiểu số FP32/FP16, cách bố trí bộ nhớ, kích thước batch, chuẩn hóa ảnh và truyền dữ liệu CPU–GPU.
 
-Cấu hình được chọn là **conv_bn_fusion**, đạt tốc độ suy luận **3,26 lần** và huấn luyện **3,04 lần** baseline. S2 hoàn thành các phép đo song song, chia dữ liệu và autoscale trên CPU. S3 chưa thực hiện; số liệu S1/S2 đã được xuất cho phần thiết kế.
+Cấu hình được chọn là **conv_bn_fusion**, đạt tốc độ suy luận **3,26 lần** và huấn luyện **3,04 lần** baseline. S2 hoàn thành các phép đo song song, chia dữ liệu và autoscale trên CPU. S3 dùng số liệu S1/S2 và phép đo batch 1 bổ sung để thiết kế dịch vụ phân loại ảnh kiện hàng cho 100 người tại các vị trí tác nghiệp trong trạm.
 
 ## 3. Kết quả và bằng chứng
 
@@ -73,7 +73,13 @@ Chi phí autoscale gồm worker-giây và phần phạt chờ quá SLO 2 giây t
 
 ### S3 — Thiết kế ứng dụng
 
-Thiết kế S3 chưa thực hiện. Phần này sẽ dùng số liệu S1/S2 để xác định nút thắt, tính số replica, chi phí và cách xử lý hỏng hóc theo [hướng dẫn S3](../../docs/s3-design.md).
+S3 chọn dịch vụ phân loại ảnh kiện hàng tại trạm phân loại của LogiX-VN theo gợi ý Day 17, dùng lại model S1. Kịch bản mở rộng từ một lên 100 người tại các vị trí tác nghiệp; ảnh phát sinh trong luồng xử lý kiện và kết quả được trả về đúng lượt gửi. Giả định các vị trí gửi lệch thời điểm, tải trung bình 4 ảnh/s trong ca 8 giờ, cao điểm 20 ảnh/s và SLO p95 một giây. Quy mô và tải là giả định thiết kế, chưa phải số liệu vận hành của LogiX.
+
+Đối chứng cả ảnh nhẹ và ảnh nhiều chi tiết cho thấy CPU còn dư địa với tải này. Thiết kế tách API/tiền xử lý và phân loại để theo dõi, cập nhật riêng từng bước. Mỗi tầng cần một replica ở peak, mục tiêu sử dụng 70% và có thể scale tối đa hai replica. Thử một worker CPU local ở 20 và 60 request/s xử lý đủ yêu cầu với cả hai loại đầu vào; p95 khoảng 9,95–14,91 ms. Lượt thử quá tải ghi rõ số việc hết hạn và bị từ chối; GPU được giữ làm phương án so sánh.
+
+Với cấu hình chạy liên tục 24 giờ làm mốc, chi phí compute dự toán là 0,96 USD/ngày, tương đương 0,00833 USD/1.000 request theo đơn giá nội bộ giả định. Gộp vào một replica CPU giảm còn 0,48 USD/ngày, đổi lại không scale hoặc cập nhật riêng từng bước. Nếu ca làm cố định, bật dịch vụ theo ca sẽ tiết kiệm thêm. Thiết kế có năm tình huống hỏng hóc, gồm cả nguy cơ gắn kết quả vào nhầm lượt ảnh khi có nhiều vị trí cùng gửi.
+
+[Thiết kế S3](../../submission/s3/DESIGN.md) giải thích tám nội dung; [bảng tính định lượng](../../submission/s3/design.yaml) lưu các giả định và giá trị tính toán. Ba manifest mô tả [API](../../submission/s3/manifests/api.yaml), [tầng phân loại](../../submission/s3/manifests/classifier.yaml) và [autoscale](../../submission/s3/manifests/autoscale.yaml). [Cơ sở đo và kiểm chứng](../../submission/s3/MEASUREMENTS.md) phân biệt số đo local với mục tiêu dịch vụ. Chưa triển khai trên Kubernetes hoặc xác nhận SLO qua mạng; model CIFAR-10 chưa được đánh giá trên ảnh kiện hàng thực.
 
 ## 4. Quyết định kỹ thuật
 
@@ -84,6 +90,8 @@ Cấu hình cuối kết hợp AMP FP16, bộ nhớ channels-last và truyền b
 Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi huấn luyện vẫn nhanh hơn baseline 3,04 lần. Phân tích tác động riêng và các đánh đổi nằm trong OPTIMISE.
 
 Ở S2, các cách chạy đều dùng thư viện chuẩn. Process được tạo bằng spawn; async có giới hạn số yêu cầu đồng thời. Dữ liệu được chia bằng CRC32 trên toàn ID kiện để giữ kết quả ổn định giữa các process và tránh lệch tải theo kho. Policy queue dựa vào hàng đợi, tính cả worker đang khởi động và có khoảng chờ trước khi giảm số worker.
+
+Ở S3, lựa chọn CPU dựa trên đường xử lý từng ảnh thay vì lấy throughput GPU batch 64 làm năng lực toàn dịch vụ. Kiến trúc hai tầng giúp theo dõi và cập nhật riêng từng bước; phương án gộp được so sánh để thấy chi phí của việc tách tầng.
 
 ## 5. Khó khăn và cách xử lý
 
@@ -101,15 +109,15 @@ Cấu hình được chọn ưu tiên tốc độ và p95 suy luận, trong khi 
 | CP2 — GPU | Hoàn thành baseline, profile, 11 lượt thử, phân tích và xuất kết quả |
 | CP3 — Song song | Hoàn thành dự đoán, spawn, matrix 12/12, scaling và Amdahl |
 | CP4 — Chia dữ liệu và autoscale | Shard đạt, so sánh hai policy, chạy live bổ sung và xuất kết quả |
-| CP5 — Thiết kế và tự kiểm | Chưa thực hiện |
+| CP5 — Thiết kế và tự kiểm | Hoàn thành thiết kế, phép đo bổ sung, ba manifest và kiểm tra tính nhất quán |
 
 Kiểm tra riêng phần script S1 đạt **25/25 điểm ước tính công khai**. Cả 12 lượt hợp lệ trên GPU, đạt yêu cầu về độ khớp, loss và tính nhất quán thời gian; 15 file FROZEN nguyên vẹn. Ngưỡng GPU chưa hiệu chuẩn và phần TA/vấn đáp chưa được chấm. Mỗi cấu hình được đo một lượt, nên chênh lệch nhỏ chưa đủ để kết luận về độ ổn định.
 
-Phần script S2 đạt **30/30 điểm ước tính công khai**; 7 kiểm tra S2 và 11 kiểm tra có sẵn đều đạt. [Kết quả chấm](../../results/score_public.json) hiện là **55/67 điểm script** cho toàn repo, do S3 chưa thực hiện. Điểm TA và seed ẩn chưa được chấm.
+Phần script S2 đạt **30/30 điểm ước tính công khai**; 7 kiểm tra S2 và 11 kiểm tra có sẵn đều đạt. S3 đạt **18/18 kiểm tra tính nhất quán**, tương ứng **12/12 điểm script**. [Kết quả chấm](../../results/score_public.json) hiện là **67/67 điểm script** cho toàn repo. Manifest còn được đối chiếu schema Kubernetes và các phép tính chi phí được kiểm riêng; điểm TA và seed ẩn chưa được chấm.
 
-Mốc chuẩn bị được lưu ở commit `60ca204`; mỗi lượt S1 có commit ghép đúng mã nguồn và kết quả đo. Bảng phiên bản liên kết các mốc để đối chiếu. S2 lưu riêng dự đoán ở `b921a0e`, rồi đến mốc CP3 và CP4 trong lịch sử Git.
+Các mốc thực hiện được lưu trong lịch sử Git; dự đoán S2 được commit trước phép đo. [Bảng phiên bản S1](../../submission/s1/versions/README.md) liên kết mã nguồn với kết quả từng lượt để đối chiếu.
 
-Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường, đọc profile và kiểm tra tối ưu S1; giải thích spawn/GIL và gợi ý executor, chia dữ liệu, autoscale S2; gợi ý biên tập báo cáo và STACK.md.
+Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường, đọc lỗi và phân tích profile; hỗ trợ xây dựng, rà soát mã tối ưu pipeline GPU S1, executor, chia dữ liệu và autoscale S2; tham khảo tài liệu, gợi ý kiến trúc, sizing và kiểm tra tính nhất quán S3; gợi ý biên tập báo cáo và STACK.md.
 
 ## 7. Tài liệu tham khảo
 
@@ -119,3 +127,4 @@ Tôi sử dụng Codex (OpenAI) hỗ trợ thiết lập môi trường, đọc 
 - [STACK.md](../../submission/s1/STACK.md): cấu hình thực tế và nguồn NVIDIA về tương thích GPU.
 - [OPTIMISE.md](../../submission/s1/OPTIMISE.md): phân tích thực nghiệm và tài liệu PyTorch về các kỹ thuật tối ưu.
 - [docs/s2-cluster.md](../../docs/s2-cluster.md) và [FINDINGS.md](../../submission/s2/FINDINGS.md): yêu cầu S2, kết quả và tài liệu Python tham khảo.
+- [Hướng dẫn S3](../../docs/s3-design.md) và [thiết kế LogiX-VN](../../submission/s3/DESIGN.md): yêu cầu thiết kế, số liệu và tài liệu Kubernetes/NVIDIA tham khảo.

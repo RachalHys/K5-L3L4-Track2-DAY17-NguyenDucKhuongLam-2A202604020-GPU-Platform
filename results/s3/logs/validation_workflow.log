@@ -1,0 +1,46 @@
+PASS: measurement script matches recorded hash
+PASS: lab/s1/pipeline.py source matches
+PASS: data/cifar10k.npz source matches
+PASS: results/s1/ckpt_conv_bn_fusion.pt source matches
+PASS: cpu_preprocess has all samples
+PASS: cpu_preprocess summary matches samples
+PASS: cpu_infer has all samples
+PASS: cpu_infer summary matches samples
+PASS: gpu_infer has all samples
+PASS: gpu_infer summary matches samples
+PASS: cpu_local_path has all samples
+PASS: cpu_local_path summary matches samples
+PASS: gpu_local_path has all samples
+PASS: gpu_local_path summary matches samples
+PASS: logix-api sizing uses recorded measurement
+PASS: logix-api cold-start headroom
+PASS: logix-api selectors match
+PASS: logix-api replica bounds match
+PASS: logix-api CPU and HPA match sizing
+PASS: logix-api probe configuration
+PASS: logix-api CPU-only plan matches manifest
+PASS: logix-classifier sizing uses recorded measurement
+PASS: logix-classifier cold-start headroom
+PASS: logix-classifier selectors match
+PASS: logix-classifier replica bounds match
+PASS: logix-classifier CPU and HPA match sizing
+PASS: logix-classifier probe configuration
+PASS: logix-classifier CPU-only plan matches manifest
+PASS: model and queue contract matches design
+PASS: API admission limits match design
+PASS: load assumptions agree
+PASS: min compute/day and zero GPU-hours
+PASS: peak compute/day and zero GPU-hours
+PASS: cost per 1,000 requests
+PASS: GPU comparison unit cost follows stated assumptions
+PASS: cheaper alternative has measured basis
+PASS: high-detail input probe provenance and limits
+PASS: cost sensitivity follows stated multiplier
+PASS: SLO budget sums to target
+PASS: load probe source and checkpoint match
+PASS: 20 req/s accounts for all successes and failures
+PASS: 60 req/s accounts for all successes and failures
+PASS: 150 req/s accounts for all successes and failures
+PASS: high-detail 20 req/s accounts for all requests
+PASS: high-detail 60 req/s accounts for all requests
+All extra checks passed. These checks do not deploy or exercise HTTP readiness endpoints.

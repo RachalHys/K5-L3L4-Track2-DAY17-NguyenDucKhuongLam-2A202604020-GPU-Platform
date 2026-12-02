@@ -1,0 +1,62 @@
+# /ready must return success only after checkpoint validation and a warm-up inference.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logix-classifier
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels:
+      app: logix-classifier
+  template:
+    metadata:
+      labels:
+        app: logix-classifier
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: classifier
+          image: logix-parcel-classifier:cp5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - {name: DEVICE, value: cpu}
+            - {name: MODEL_PATH, value: /models/parcel-resnet18.pt}
+            - {name: MODEL_VERSION, value: conv_bn_fusion}
+            - {name: MODEL_SHA256, value: "76a89ef363d58fcb7254d2793db744de41f539c71c010aa27c73d9a9196b7a77"}
+            - {name: MODEL_READY_AFTER_WARMUP, value: "true"}
+            - {name: BATCH_SIZE, value: "1"}
+            - {name: QUEUE_LIMIT, value: "32"}
+            - {name: QUEUE_TTL_MS, value: "250"}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: MKL_NUM_THREADS, value: "1"}
+            - {name: TORCH_NUM_THREADS, value: "1"}
+            - {name: CUDA_VISIBLE_DEVICES, value: ""}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "1", memory: 2Gi}
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logix-classifier
+spec:
+  selector:
+    app: logix-classifier
+  ports:
+    - {name: http, port: 8080, targetPort: http}

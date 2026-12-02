@@ -67,3 +67,17 @@
   Simulated cost comparisons require the same trace and cold start. Live served
   counts task starts; its scale-down timeline can show negative starting because
   ready is sampled before resizing. Preserve the frozen runner and raw output.
+
+- S3 uses the lab-provided LogiX-VN parcel-image classification topic and
+  original S1 model outputs. Keep eight explanations in
+  `submission/s3/DESIGN.md`, quantities in `design.yaml`, and three manifests.
+  This is a design submission, not a deployed service.
+  The measured batch-1 path supports two CPU tiers at the assumed 20 req/s;
+  GPU is a cost/performance alternative. Do not turn assumed traffic, prices,
+  Pod cold starts, HTTP readiness behavior or CIFAR-10 labels into measured
+  production claims. Measurement scope and prerequisites are in MEASUREMENTS.
+  Keep the sorting-station workflow within the Day17 topic. Earlier labs are
+  background only; omit their content and references from S3 and the report.
+- S3 checks: `.venv/bin/python -B run.py s3 check` and
+  `.venv/bin/python -B submission/s3/validate.py`. Extra measurements refuse
+  to overwrite existing JSON. Preserve S1/S2 measurements and prediction bytes.
